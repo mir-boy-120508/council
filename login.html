@@ -1,32 +1,101 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Countil 認証テスト</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Countil Firebase診断</title>
 </head>
 <body>
-  <h1>JavaScript動作テスト</h1>
+  <h1>Firebase診断</h1>
 
-  <p id="status">JavaScriptが動作していません</p>
+  <p id="status">読み込み中...</p>
 
-  <form id="test-form">
-    <input type="email" placeholder="メールアドレス" required>
-    <input type="password" placeholder="パスワード" required>
-    <button type="submit">テスト送信</button>
+  <form id="login-form">
+    <input id="email" type="email" placeholder="メールアドレス" required>
+    <input id="password" type="password" placeholder="パスワード" required>
+    <button type="submit">ログイン診断</button>
   </form>
 
-  <script>
-    document.getElementById('status').textContent =
-      'JavaScriptは正常に動作しています！';
+  <pre id="log"></pre>
 
-    document.getElementById('test-form')
-      .addEventListener('submit', function(event) {
-        event.preventDefault();
+  <script type="module">
+    const status = document.getElementById('status');
+    const log = document.getElementById('log');
 
-        document.getElementById('status').textContent =
-          'フォーム送信イベントも正常に動作しています！';
-      });
+    function show(message) {
+      log.textContent += message + '\n';
+      status.textContent = message;
+    }
+
+    try {
+      show('① JavaScript起動');
+
+      const { auth, db } = await import('./js/firebase.js');
+
+      show('② Firebaseモジュール読み込み成功');
+
+      const { signInWithEmailAndPassword } =
+        await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
+
+      const { doc, getDoc } =
+        await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+
+      show('③ Firebase Auth・Firestore読み込み成功');
+
+      document.getElementById('login-form')
+        .addEventListener('submit', async (event) => {
+
+          event.preventDefault();
+          log.textContent = '';
+
+          try {
+            show('④ ログイン処理開始');
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const result = await signInWithEmailAndPassword(
+              auth, email, password
+            );
+
+            show('⑤ Firebase認証成功');
+
+            const userDoc = await getDoc(
+              doc(db, 'users', result.user.uid)
+            );
+
+            show('⑥ Firestore取得成功');
+
+            if (!userDoc.exists()) {
+              show('⑦ ユーザーデータが存在しません');
+              return;
+            }
+
+            const data = userDoc.data();
+
+            show('⑦ データ確認成功');
+            show('role: ' + data.role);
+            show('active: ' + data.active);
+
+            if (data.active === true) {
+              show('⑧ アカウント有効');
+            } else {
+              show('⑧ アカウント無効');
+            }
+
+          } catch (error) {
+            show('エラー発生');
+            show('コード: ' + error.code);
+            show('内容: ' + error.message);
+          }
+        });
+
+    } catch (error) {
+      show('Firebase読み込みエラー');
+      show('コード: ' + (error.code || 'なし'));
+      show('内容: ' + error.message);
+    }
   </script>
 </body>
 </html>
