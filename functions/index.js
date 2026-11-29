@@ -9,7 +9,7 @@ const db = admin.firestore();
  */
 async function assertAccessAllowed(uid, role) {
   if (["officer", "teacher", "admin"].includes(role)) return;
-  const settingsSnap = await db.doc("settings/accessControl").get();
+  const settingsSnap = await db.doc("systemSettings/accessControl").get();
   if (!settingsSnap.exists) return;
   const ac = settingsSnap.data();
   if (!ac.enabled || ac.emergencyOverride) return;
