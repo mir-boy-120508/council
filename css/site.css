@@ -169,7 +169,12 @@ h1, h2, h3 { font-feature-settings: "palt"; }
   cursor: pointer;
   min-height: 44px;
   align-items: center;
+  justify-content: center;
+  width: 44px;
 }
+.hamburger-lines { display: flex; flex-direction: column; gap: 5px; width: 21px; }
+.hamburger-lines i { display: block; height: 1.5px; width: 21px; background: currentColor; border-radius: 2px; }
+.hamburger-close { font-size: 28px; line-height: 1; font-weight: 300; }
 .mobile-drawer {
   display: none;
   position: fixed;
@@ -586,3 +591,4 @@ body.theme-dark .btn-primary { background: #2997ff; color: #000000; }
   .split-2, .split-3 { grid-template-columns: 1fr; gap: 28px; }
   .stage-track { grid-template-columns: repeat(2, 1fr); gap: 20px 14px; }
 }
+[hidden] { display: none !important; }
