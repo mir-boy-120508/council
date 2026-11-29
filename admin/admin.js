@@ -114,15 +114,15 @@ async function readCollection(name, sortField = null) {
 async function audit(action, type, targetId = '') {
   const actor = auth.currentUser;
   if (!actor) return;
+
   try {
     await addDoc(collection(db, COLLECTIONS.logs), {
       actorUid: actor.uid,
-      actorEmail: actor.email || '',
-      actorDisplayName: currentProfile?.displayName || actor.email || '不明',
       action,
       targetType: type,
       targetId: String(targetId || ''),
-      createdAt: serverTimestamp()
+      details: '',
+      timestamp: serverTimestamp()
     });
   } catch (error) {
     console.warn('操作履歴の記録に失敗しました', error);
