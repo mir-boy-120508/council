@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -12,12 +13,18 @@
   <main>
     <div class="container-narrow">
       <nav class="breadcrumb" aria-label="パンくずリスト">
-        <ol><li><a href="index.html">ホーム</a></li><li>ログイン</li></ol>
+        <ol>
+          <li><a href="index.html">ホーム</a></li>
+          <li>ログイン</li>
+        </ol>
       </nav>
+
       <div class="page-header">
         <span class="eyebrow">学校アカウント認証</span>
         <h1>ログイン</h1>
-        <p class="page-lead">登録済みユーザーの試作ログインです。公開運用にはFirebase Authenticationによる本人確認が必要です。</p>
+        <p class="page-lead">
+          登録済みアカウントでログインしてください。
+        </p>
       </div>
     </div>
 
@@ -27,17 +34,54 @@
 
         <div class="form-section">
           <form id="form-login">
+
             <div class="field">
-              <label class="field-label" for="login-name">氏名（学年・組）<span class="field-req">必須</span></label>
-              <input type="text" id="login-name" name="displayName" class="field-control" required placeholder="例：橘 太郎（2年1組）">
+              <label class="field-label" for="login-email">
+                メールアドレス
+                <span class="field-req">必須</span>
+              </label>
+
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                class="field-control"
+                required
+                autocomplete="email"
+                placeholder="登録したメールアドレス"
+              >
             </div>
+
             <div class="field">
-              <label class="field-label" for="login-email">学校メールアドレス<span class="field-req">必須</span></label>
-              <input type="email" id="login-email" name="email" class="field-control" required placeholder="例：student.201@tachibana-jhs.ed.jp">
+              <label class="field-label" for="login-password">
+                パスワード
+                <span class="field-req">必須</span>
+              </label>
+
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                class="field-control"
+                required
+                autocomplete="current-password"
+                placeholder="パスワード"
+              >
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">ログインする</button>
+
+            <button
+              type="submit"
+              class="btn btn-primary"
+              id="login-button"
+              style="width:100%;"
+            >
+              ログインする
+            </button>
+
           </form>
         </div>
+
+        <div id="login-error" role="alert"></div>
 
       </div>
     </section>
@@ -46,31 +90,132 @@
   <footer id="site-footer"></footer>
 
   <script type="module">
-    import { initCommonLayout, showToast } from './js/common.js';
-    import { loginLocalAccount, isStaffRole } from './js/auth.js';
-    import { store } from './js/store.js';
+    import { initCommonLayout } from './js/common.js';
+
+    import {
+      auth,
+      authPersistence,
+      db
+    } from './js/firebase.js';
+
+    import {
+      signInWithEmailAndPassword,
+      signOut
+    } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+
+    import {
+      doc,
+      getDoc
+    } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
     initCommonLayout('login.html');
 
-    document.getElementById('auth-mode-notice').innerHTML = `<div class="inline-notice">現在はブラウザ内のローカル検証モードです。ここでのログインは画面確認専用で、本番用の本人確認・認証には使用できません。</div>`;
+    const form = document.getElementById('form-login');
+    const button = document.getElementById('login-button');
+    const errorArea = document.getElementById('login-error');
 
-    document.getElementById('form-login').addEventListener('submit', (e) => {
+    document.getElementById('auth-mode-notice').innerHTML =
+      `<div class="inline-notice">
+        Firebase Authenticationによる認証を使用しています。
+      </div>`;
+
+    function showError(message) {
+      errorArea.textContent = message;
+      errorArea.className = 'inline-notice';
+    }
+
+    function clearError() {
+      errorArea.textContent = '';
+      errorArea.className = '';
+    }
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
+
+      clearError();
+      button.disabled = true;
+      button.textContent = 'ログイン中…';
+
+      const email = document
+        .getElementById('login-email')
+        .value
+        .trim();
+
+      const password = document
+        .getElementById('login-password')
+        .value;
+
       try {
-        const session = loginLocalAccount({
-          displayName: fd.get('displayName'),
-          email: fd.get('email')
-        });
-        showToast('ログインしました。');
-        setTimeout(() => {
-          location.href = isStaffRole(session.role) ? 'admin/index.html' : 'index.html';
-        }, 350);
+        await authPersistence;
+
+        const credential = await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        const user = credential.user;
+
+        const userRef = doc(db, 'users', user.uid);
+        const userSnap = await getDoc(userRef);
+
+        if (!userSnap.exists()) {
+          await signOut(auth);
+          throw new Error(
+            'ユーザー情報が登録されていません。管理者にお問い合わせください。'
+          );
+        }
+
+        const userData = userSnap.data();
+
+        if (userData.active !== true) {
+          await signOut(auth);
+          throw new Error(
+            'このアカウントは現在利用できません。管理者にお問い合わせください。'
+          );
+        }
+
+        const role = userData.role;
+
+        if (
+          role === 'admin' ||
+          role === 'teacher' ||
+          role === 'officer'
+        ) {
+          location.href = 'admin/index.html';
+        } else {
+          location.href = 'index.html';
+        }
+
       } catch (err) {
-        alert(err.message);
+        console.error(err);
+
+        const errorMessages = {
+          'auth/invalid-credential':
+            'メールアドレスまたはパスワードが正しくありません。',
+          'auth/user-not-found':
+            'アカウントが見つかりません。',
+          'auth/wrong-password':
+            'パスワードが正しくありません。',
+          'auth/invalid-email':
+            'メールアドレスの形式が正しくありません。',
+          'auth/too-many-requests':
+            'ログイン試行が多すぎます。時間をおいて再度お試しください。',
+          'auth/network-request-failed':
+            'ネットワーク接続を確認してください。'
+        };
+
+        showError(
+          errorMessages[err.code] ||
+          err.message ||
+          'ログインに失敗しました。'
+        );
+
+      } finally {
+        button.disabled = false;
+        button.textContent = 'ログインする';
       }
     });
-
   </script>
 </body>
 </html>
