@@ -10,6 +10,9 @@ document.addEventListener('DOMContentLoaded', () => {
       toggleBtn.textContent = isOpen ? '閉じる' : 'メニュー';
     });
   }
+  // error pageにも初版の機能フラグを反映
+  try { const state=JSON.parse(localStorage.getItem('tachibana_sc_platform_v1')||'{}'); const flags=state.featureFlags||{}; document.querySelectorAll('[data-feature]').forEach(el=>{if(!flags[el.dataset.feature])el.remove();}); } catch {}
+  const params=new URLSearchParams(location.search); const message=params.get('message'); const notice=document.getElementById('error-reason'); if(notice&&message)notice.textContent=message;
   const currentFile = location.pathname.split('/').pop() || 'index.html';
   document.querySelectorAll('.main-nav a, .mobile-drawer a').forEach(link => {
     if (link.getAttribute('href') === currentFile) link.setAttribute('aria-current', 'page');

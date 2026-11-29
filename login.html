@@ -17,7 +17,7 @@
       <div class="page-header">
         <span class="eyebrow">学校アカウント認証</span>
         <h1>ログイン</h1>
-        <p class="page-lead">提案の作成・賛同署名・意見送信および管理画面の利用には、学校付与のアカウントでログインしてください。</p>
+        <p class="page-lead">登録済みユーザーの試作ログインです。公開運用にはFirebase Authenticationによる本人確認が必要です。</p>
       </div>
     </div>
 
@@ -32,31 +32,13 @@
               <input type="text" id="login-name" name="displayName" class="field-control" required placeholder="例：橘 太郎（2年1組）">
             </div>
             <div class="field">
-              <label class="field-label" for="login-email">学校メールアドレス（検証画面では未使用）<span class="field-req">必須</span></label>
+              <label class="field-label" for="login-email">学校メールアドレス<span class="field-req">必須</span></label>
               <input type="email" id="login-email" name="email" class="field-control" required placeholder="例：student.201@tachibana-jhs.ed.jp">
-            </div>
-            <div class="field">
-              <label class="field-label" for="login-role">利用区分（ローカル検証用ロール選択）</label>
-              <select id="login-role" name="role" class="field-control">
-                <option value="student">在校生（student）</option>
-                <option value="officer">生徒会役員（officer）</option>
-                <option value="teacher">顧問教職員（teacher）</option>
-                <option value="admin">システム管理者（admin）</option>
-              </select>
-              <p class="field-help">現在はローカル検証モードです。ここでのロール選択は画面確認専用で、本番認証ではありません。</p>
             </div>
             <button type="submit" class="btn btn-primary" style="width:100%;">ログインする</button>
           </form>
         </div>
 
-        <div style="margin-top:48px;padding-top:28px;border-top:1px solid var(--hairline);">
-          <h2 style="font-size:1.0625rem;margin:0 0 8px;">公開前・動作検証用データの切替</h2>
-          <p class="field-help" style="margin-bottom:16px;">初期状態は本番公開時と同じ「データ0件」に設定されています。各画面の表示確認を行う場合のみサンプルデータを読み込んでください。</p>
-          <div style="display:flex;flex-wrap:wrap;gap:12px;">
-            <button type="button" class="btn btn-secondary" id="btn-load-sample">検証用サンプルデータを読み込む</button>
-            <button type="button" class="btn btn-secondary" id="btn-clear-sample">本番初期状態（0件）へ初期化</button>
-          </div>
-        </div>
       </div>
     </section>
   </main>
@@ -78,29 +60,17 @@
       try {
         const session = loginLocalAccount({
           displayName: fd.get('displayName'),
-          email: fd.get('email'),
-          role: fd.get('role')
+          email: fd.get('email')
         });
         showToast('ログインしました。');
         setTimeout(() => {
-          location.href = isStaffRole(session.role) ? 'admin.html' : 'index.html';
+          location.href = isStaffRole(session.role) ? 'admin/index.html' : 'index.html';
         }, 350);
       } catch (err) {
         alert(err.message);
       }
     });
 
-    document.getElementById('btn-load-sample').addEventListener('click', () => {
-      store.enableSampleData();
-      showToast('検証用サンプルデータを読み込みました。');
-      setTimeout(() => location.reload(), 300);
-    });
-
-    document.getElementById('btn-clear-sample').addEventListener('click', () => {
-      store.resetToProductionEmpty();
-      showToast('本番初期状態（0件）に戻しました。');
-      setTimeout(() => location.reload(), 300);
-    });
   </script>
 </body>
 </html>

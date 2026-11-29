@@ -15,25 +15,25 @@
         <span class="eyebrow">橘中学校 生徒会公式プラットフォーム</span>
         <h1>声を、集めるだけで<br>終わらせない。</h1>
         <p class="hero-lead">
-          全校生徒からの意見・提案の受付から、賛同署名の状況、生徒会と学校側との協議経過、最終的な結果報告までをひとつの場所で公開しています。
+          生徒会からのお知らせ、行事、活動の進捗、校内のきまりをひとつの場所で確認できます。
         </p>
         <div class="hero-actions">
-          <a href="petitions.html" class="btn btn-primary">提案・署名に参加する</a>
-          <a href="feedback.html" class="btn btn-secondary">意見・質問を送る</a>
+          <a data-feature="petitions" href="petitions.html" class="btn btn-primary">提案・署名に参加する</a>
+          <a data-feature="feedback" href="feedback.html" class="btn btn-secondary">意見・質問を送る</a>
           <a href="progress.html" class="text-link">活動の進捗を見る →</a>
         </div>
         <div class="hero-status-line" id="hero-status-line"></div>
       </div>
     </section>
 
-    <section class="band">
+    <section class="band" data-feature="petitions">
       <div class="container">
         <div class="section-head">
           <div>
             <h2>いま賛同できる提案</h2>
-            <p class="section-sub">一定数の賛同が集まった提案は、生徒会定例会議の正式議題として学校側との協議へ進みます。</p>
+            <p class="section-sub">生徒会の取り組みや検討状況をお知らせします。</p>
           </div>
-          <a href="petitions.html" class="text-link">すべての提案・署名を見る →</a>
+          <a data-feature="petitions" href="petitions.html" class="text-link">すべての提案・署名を見る →</a>
         </div>
         <div id="home-petitions"></div>
       </div>
@@ -71,7 +71,7 @@
           </div>
           <div class="split-col">
             <h3>校内のきまり</h3>
-            <p>教職員の正式承認を経て公開された現行の校内規定のみを掲載しています。疑問点がある場合は意見・質問窓口から改定提案が可能です。</p>
+            <p>教職員の正式承認を経て公開された現行の校内規定のみを掲載しています。内容については生徒会担当の教職員へご確認ください。</p>
             <a href="school-rules.html" class="text-link">承認済みのきまりを確認する →</a>
           </div>
         </div>
@@ -98,7 +98,7 @@
     const policy = evaluateAccessPolicy(state.accessSchedule, user?.role || 'guest');
 
     document.getElementById('hero-status-line').innerHTML = `
-      <div>${statusDot(policy.restricted ? '現在は授業時間帯のため閲覧専用です' : '現在、提案・署名および意見投稿を受け付けています', policy.restricted ? 'pending' : 'active')}</div>
+      <div>${statusDot(policy.restricted ? '現在は授業時間帯のため閲覧専用です' : '現在、学校生活に関する情報を公開しています', policy.restricted ? 'pending' : 'active')}</div>
       <div class="hero-counts">
         <span>受付中の提案 <strong>${petitions.length}</strong>件</span>
         <span>進行中の課題 <strong>${progress.filter(p => p.status === 'in_progress').length}</strong>件</span>
