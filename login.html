@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -8,16 +7,9 @@
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-  <header id="site-header"></header>
 
   <main>
     <div class="container-narrow">
-      <nav class="breadcrumb" aria-label="パンくずリスト">
-        <ol>
-          <li><a href="index.html">ホーム</a></li>
-          <li>ログイン</li>
-        </ol>
-      </nav>
 
       <div class="page-header">
         <span class="eyebrow">学校アカウント認証</span>
@@ -26,13 +18,14 @@
           登録済みアカウントでログインしてください。
         </p>
       </div>
-    </div>
 
-    <section class="band-tight">
-      <div class="container-narrow">
-        <div id="auth-mode-notice"></div>
-
+      <section class="band-tight">
         <div class="form-section">
+
+          <div class="inline-notice">
+            Firebase Authenticationによる認証を使用しています。
+          </div>
+
           <form id="form-login">
 
             <div class="field">
@@ -44,11 +37,9 @@
               <input
                 type="email"
                 id="login-email"
-                name="email"
                 class="field-control"
                 required
                 autocomplete="email"
-                placeholder="登録したメールアドレス"
               >
             </div>
 
@@ -61,11 +52,9 @@
               <input
                 type="password"
                 id="login-password"
-                name="password"
                 class="field-control"
                 required
                 autocomplete="current-password"
-                placeholder="パスワード"
               >
             </div>
 
@@ -79,18 +68,20 @@
             </button>
 
           </form>
+
+          <div
+            id="login-error"
+            role="alert"
+            style="margin-top:16px;"
+          ></div>
+
         </div>
+      </section>
 
-        <div id="login-error" role="alert"></div>
-
-      </div>
-    </section>
+    </div>
   </main>
 
-  <footer id="site-footer"></footer>
-
   <script type="module">
-    import { initCommonLayout } from './js/common.js';
 
     import {
       auth,
@@ -99,8 +90,7 @@
     } from './js/firebase.js';
 
     import {
-      signInWithEmailAndPassword,
-      signOut
+      signInWithEmailAndPassword
     } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
     import {
@@ -108,45 +98,36 @@
       getDoc
     } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
-    initCommonLayout('login.html');
-
     const form = document.getElementById('form-login');
     const button = document.getElementById('login-button');
     const errorArea = document.getElementById('login-error');
-
-    document.getElementById('auth-mode-notice').innerHTML =
-      `<div class="inline-notice">
-        Firebase Authenticationによる認証を使用しています。
-      </div>`;
 
     function showError(message) {
       errorArea.textContent = message;
       errorArea.className = 'inline-notice';
     }
 
-    function clearError() {
-      errorArea.textContent = '';
-      errorArea.className = '';
-    }
-
     form.addEventListener('submit', async (e) => {
+
       e.preventDefault();
 
-      clearError();
+      errorArea.textContent = '';
       button.disabled = true;
       button.textContent = 'ログイン中…';
 
-      const email = document
-        .getElementById('login-email')
-        .value
-        .trim();
-
-      const password = document
-        .getElementById('login-password')
-        .value;
+      let stage = 'Firebase Authentication';
 
       try {
+
         await authPersistence;
+
+        const email = document
+          .getElementById('login-email')
+          .value.trim();
+
+        const password = document
+          .getElementById('login-password')
+          .value;
 
         const credential = await signInWithEmailAndPassword(
           auth,
@@ -154,68 +135,60 @@
           password
         );
 
+        stage = 'Firestoreユーザー情報取得';
+
         const user = credential.user;
 
         const userRef = doc(db, 'users', user.uid);
         const userSnap = await getDoc(userRef);
 
         if (!userSnap.exists()) {
-          await signOut(auth);
-          throw new Error(
-            'ユーザー情報が登録されていません。管理者にお問い合わせください。'
-          );
+          showError('Firestoreにユーザー情報が存在しません。');
+          button.disabled = false;
+          button.textContent = 'ログインする';
+          return;
         }
+
+        stage = 'ユーザー権限確認';
 
         const userData = userSnap.data();
 
         if (userData.active !== true) {
-          await signOut(auth);
-          throw new Error(
-            'このアカウントは現在利用できません。管理者にお問い合わせください。'
-          );
+          showError('このアカウントは現在利用できません。');
+          button.disabled = false;
+          button.textContent = 'ログインする';
+          return;
         }
 
-        const role = userData.role;
-
         if (
-          role === 'admin' ||
-          role === 'teacher' ||
-          role === 'officer'
+          userData.role === 'admin' ||
+          userData.role === 'teacher' ||
+          userData.role === 'officer'
         ) {
+          stage = '管理画面への移動';
           location.href = 'admin/index.html';
         } else {
           location.href = 'index.html';
         }
 
       } catch (err) {
-        console.error(err);
 
-        const errorMessages = {
-          'auth/invalid-credential':
-            'メールアドレスまたはパスワードが正しくありません。',
-          'auth/user-not-found':
-            'アカウントが見つかりません。',
-          'auth/wrong-password':
-            'パスワードが正しくありません。',
-          'auth/invalid-email':
-            'メールアドレスの形式が正しくありません。',
-          'auth/too-many-requests':
-            'ログイン試行が多すぎます。時間をおいて再度お試しください。',
-          'auth/network-request-failed':
-            'ネットワーク接続を確認してください。'
-        };
+        console.error('ログインエラー:', stage, err);
 
         showError(
-          errorMessages[err.code] ||
-          err.message ||
-          'ログインに失敗しました。'
+          '処理段階: ' + stage +
+          '\nエラーコード: ' + (err.code || '不明') +
+          '\n詳細: ' + (err.message || '不明なエラー')
         );
 
-      } finally {
         button.disabled = false;
         button.textContent = 'ログインする';
+
       }
+
     });
+
   </script>
+
 </body>
 </html>
