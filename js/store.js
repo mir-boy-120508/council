@@ -26,6 +26,7 @@
   const DEFAULT_USERS = [
     {
       uid: "stu-2026-001",
+      email: "demo-student@countil.local",
       displayName: "2年1組 生徒A",
       studentId: "2101",
       role: "student",
@@ -35,6 +36,7 @@
     },
     {
       uid: "stu-2026-002",
+      email: "demo-student2@countil.local",
       displayName: "3年2組 生徒B",
       studentId: "3205",
       role: "student",
@@ -44,6 +46,7 @@
     },
     {
       uid: "off-2026-001",
+      email: "demo-officer@countil.local",
       displayName: "生徒会長（3年）",
       studentId: "3101",
       role: "officer",
@@ -53,6 +56,7 @@
     },
     {
       uid: "off-2026-002",
+      email: "demo-officer2@countil.local",
       displayName: "生徒会書記（2年）",
       studentId: "2304",
       role: "officer",
@@ -62,6 +66,7 @@
     },
     {
       uid: "tch-2026-001",
+      email: "demo-teacher@countil.local",
       displayName: "生徒会担当 教諭",
       studentId: "T001",
       role: "teacher",
@@ -71,6 +76,7 @@
     },
     {
       uid: "adm-2026-001",
+      email: "demo-admin@countil.local",
       displayName: "情報システム管理者",
       studentId: "ADM01",
       role: "admin",
@@ -93,15 +99,24 @@
       progress: [],
       schoolRules: [],
       auditLogs: [],
+      featureFlags: { petitions: false, feedback: false, tests: true },
+      customRoles: [
+        { id: "student", label: "一般生徒", level: 1 },
+        { id: "officer", label: "生徒会役員", level: 2 },
+        { id: "teacher", label: "教職員", level: 3 },
+        { id: "admin", label: "管理者", level: 4 }
+      ],
       accessControl: {
         enabled: true,
-        mode: "interactive_only",
         morningStart: "08:15",
-        lunchStart: "12:35",
-        lunchEnd: "13:20",
+        lunchStart: "13:15",
+        lunchEnd: "13:55",
         afterSchoolStart: "16:00",
+        weekdaysOnly: true,
+        mode: "all_student_pages",
         emergencyOverride: false,
-        overrideReason: ""
+        overrideReason: "",
+        exceptions: []
       }
     };
   }
@@ -280,7 +295,20 @@
         return init;
       }
       const parsed = JSON.parse(raw);
-      return Object.assign(createEmptyState(), parsed);
+      const defaults = createEmptyState();
+      const merged = Object.assign(defaults, parsed);
+      merged.featureFlags = { ...defaults.featureFlags, ...(parsed.featureFlags || {}) };
+      merged.customRoles = parsed.customRoles || defaults.customRoles;
+      merged.customRoles.forEach(role => { if (role && role.id && !ROLES[role.id]) ROLES[role.id] = { label: role.label || role.id, level: Number(role.level) || 1 }; });
+      merged.accessControl = { ...defaults.accessControl, ...(parsed.accessControl || {}) };
+      // 以前のデフォルト時刻を新しい初版仕様へ移行
+      if (merged.accessControl.lunchStart === "12:35") merged.accessControl.lunchStart = "13:15";
+      if (merged.accessControl.lunchEnd === "13:20") merged.accessControl.lunchEnd = "13:55";
+      if (merged.accessControl.mode === "interactive_only") merged.accessControl.mode = "all_student_pages";
+      merged.accessControl.weekdaysOnly = merged.accessControl.weekdaysOnly !== false;
+      const demoEmails = { "stu-2026-001":"demo-student@countil.local", "stu-2026-002":"demo-student2@countil.local", "off-2026-001":"demo-officer@countil.local", "off-2026-002":"demo-officer2@countil.local", "tch-2026-001":"demo-teacher@countil.local", "adm-2026-001":"demo-admin@countil.local" };
+      merged.users = (merged.users || defaults.users).map(user => ({ ...user, email: user.email || demoEmails[user.uid] || "" }));
+      return merged;
     } catch (e) {
       return createEmptyState();
     }
@@ -336,55 +364,35 @@
     }
   }
 
-  // 時間帯アクセス制限判定（仕様書 第8章）
+  // 全ページに適用する時間帯アクセス制限。例外日・昼休み・役割を考慮。
   function checkAccessSchedule(customDate) {
     const state = loadState();
-    const ac = state.accessControl;
+    const ac = state.accessControl || {};
     const user = getCurrentUser();
-
-    if (user && (user.role === "teacher" || user.role === "admin")) {
-      return { allowed: true, reason: "教職員・管理者権限により制限対象外です。", mode: ac.mode };
+    if (user && ROLES[user.role] && ROLES[user.role].level >= 2) {
+      return { allowed: true, reason: "生徒会・教職員権限により時間制限対象外です。", mode: ac.mode || "all_student_pages" };
     }
     if (!ac.enabled || ac.emergencyOverride) {
-      return {
-        allowed: true,
-        reason: ac.emergencyOverride ? `例外解放中（${ac.overrideReason || "特別行事・緊急対応"}）` : "時間制限は現在無効です。",
-        mode: ac.mode
-      };
+      return { allowed: true, reason: ac.emergencyOverride ? `特別開放中（${ac.overrideReason || "臨時開放"}）` : "時間制限は現在無効です。", mode: ac.mode || "all_student_pages" };
     }
-
     const now = customDate ? new Date(customDate) : new Date();
-    const day = now.getDay();
-    if (day === 0 || day === 6) {
-      return { allowed: true, reason: "休日のため利用可能です。", mode: ac.mode };
+    const ymd = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+    const exception = (ac.exceptions || []).find(item => item.date === ymd);
+    if (exception) {
+      if (exception.allowAll === true) return { allowed: true, reason: exception.label || "特別日設定によりアクセス可能です。", mode: ac.mode };
+      if (exception.blockAll === true) return { allowed: false, reason: exception.label || "特別日設定によりアクセスを制限しています。", mode: ac.mode };
+      if (exception.start && exception.end) {
+        const mins = now.getHours()*60+now.getMinutes();
+        const [sh,sm]=exception.start.split(":").map(Number), [eh,em]=exception.end.split(":").map(Number);
+        if (mins >= sh*60+sm && mins < eh*60+em) return { allowed: true, reason: exception.label || "特別開放時間です。", mode: ac.mode };
+      }
     }
-
-    const toMinutes = (hhmm) => {
-      const [h, m] = (hhmm || "00:00").split(":").map(Number);
-      return h * 60 + m;
-    };
-
-    const currentMin = now.getHours() * 60 + now.getMinutes();
-    const morningStart = toMinutes(ac.morningStart);
-    const lunchStart = toMinutes(ac.lunchStart);
-    const lunchEnd = toMinutes(ac.lunchEnd);
-    const afterSchoolStart = toMinutes(ac.afterSchoolStart);
-
-    if (currentMin < morningStart) {
-      return { allowed: true, reason: "朝の登校時間前のため利用可能です。", mode: ac.mode };
-    }
-    if (currentMin >= lunchStart && currentMin < lunchEnd) {
-      return { allowed: true, reason: `昼休み時間帯（${ac.lunchStart}〜${ac.lunchEnd}）のため利用可能です。`, mode: ac.mode };
-    }
-    if (currentMin >= afterSchoolStart) {
-      return { allowed: true, reason: `放課後時間帯（${ac.afterSchoolStart}〜）のため利用可能です。`, mode: ac.mode };
-    }
-
-    return {
-      allowed: false,
-      mode: ac.mode,
-      reason: `現在は授業時間帯のため、生徒のアクセスを制限しています。昼休み（${ac.lunchStart}〜${ac.lunchEnd}）または放課後（${ac.afterSchoolStart}以降）にご利用ください。`
-    };
+    if (ac.weekdaysOnly !== false && (now.getDay()===0 || now.getDay()===6)) return { allowed: true, reason: "休日のため利用可能です。", mode: ac.mode };
+    const mins=now.getHours()*60+now.getMinutes();
+    const toMin=(v,d)=>{const [h,m]=String(v||d).split(":").map(Number);return h*60+m;};
+    const start=toMin(ac.morningStart,"08:15"), lunchS=toMin(ac.lunchStart,"13:15"), lunchE=toMin(ac.lunchEnd,"13:55"), end=toMin(ac.afterSchoolStart,"16:00");
+    const allowed=mins<start || (mins>=lunchS && mins<lunchE) || mins>=end;
+    return { allowed, restricted:!allowed, reason:allowed?"現在はアクセス可能な時間帯です。":`現在はアクセス制限時間です。利用可能時間は昼休み（${ac.lunchStart||"13:15"}〜${ac.lunchEnd||"13:55"}）と16:00以降です。`, mode:ac.mode||"all_student_pages" };
   }
 
   window.TachibanaStore = {

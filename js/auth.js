@@ -12,24 +12,26 @@ export function getCurrentUser() {
 }
 
 export function isStaffRole(role) {
-  return ['officer', 'teacher', 'admin'].includes(role);
+  if (['officer', 'teacher', 'admin'].includes(role)) return true;
+  const state = store.getState();
+  return Number(state.customRoles?.find(r => r.id === role)?.level || 0) >= 2;
+}
+export function getRoleLabel(role) {
+  return ROLE_LABELS[role] || store.getState().customRoles?.find(r => r.id === role)?.label || role;
 }
 
 export function logoutUser() {
   store.logout();
 }
 
-// Firebase未設定時の画面確認用。これは本番認証ではありません。
-export function loginLocalAccount({ displayName, role = 'student' } = {}) {
-  if (!Object.prototype.hasOwnProperty.call(ROLE_LABELS, role)) {
-    throw new Error('選択された利用区分が正しくありません。');
-  }
+// ローカル試作：メールアドレスに紐づく登録ユーザーの権限を取得します。
+// 利用者がログイン画面でロールを選ぶことはできません。本番認証ではありません。
+export function loginLocalAccount({ displayName, email } = {}) {
   const state = store.loadState();
-  const account = state.users.find(user => user.role === role && user.active);
-  if (!account) throw new Error('この利用区分の検証用アカウントがありません。');
-  if (displayName && displayName.trim()) {
-    account.displayName = displayName.trim();
-    store.saveState(state);
-  }
+  const normalized = String(email || '').trim().toLowerCase();
+  const account = state.users.find(user => String(user.email || '').toLowerCase() === normalized && user.active);
+  if (!account) throw new Error('このメールアドレスは試作環境に登録されていません。管理画面でユーザーを登録してください。');
+  if (displayName && displayName.trim()) account.displayName = displayName.trim();
+  store.saveState(state);
   return store.loginAs(account.uid, false);
 }

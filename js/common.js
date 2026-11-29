@@ -1,6 +1,8 @@
-import { getCurrentUser, isStaffRole, logoutUser, ROLE_LABELS } from './auth.js';
+import { getCurrentUser, isStaffRole, logoutUser, ROLE_LABELS, getRoleLabel } from './auth.js';
 import { store } from './store.js';
-import { evaluateAccessPolicy } from './access-control.js';
+import { isFeatureEnabled } from './core/site-control.js';
+import { enforceSitePolicy } from './core/site-manager.js';
+import { applyFeatureVisibility } from './core/site-control.js';
 
 window.TachibanaUI = { escapeHtml, showToast };
 
@@ -9,8 +11,6 @@ const NAV_ITEMS = [
   { href: 'newsroom.html', label: 'お知らせ' },
   { href: 'events.html', label: 'イベント' },
   { href: 'progress.html', label: '活動の進捗' },
-  { href: 'petitions.html', label: '提案・署名' },
-  { href: 'feedback.html', label: '意見・質問' },
   { href: 'school-rules.html', label: '校内のきまり' }
 ];
 
@@ -53,7 +53,16 @@ export function showToast(message) {
 }
 
 export function initCommonLayout(activePage) {
+  if (!enforceSitePolicy()) return;
+  applyFeatureVisibility();
   const user = getCurrentUser();
+  const inAdmin = location.pathname.includes('/admin/');
+  const prefix = inAdmin ? '../' : '';
+  const adminHome = inAdmin ? '../index.html' : 'admin/index.html';
+  const navItems = [...NAV_ITEMS];
+  if (isFeatureEnabled('petitions')) navItems.splice(4, 0, { href: `${prefix}petitions.html`, label: '提案・署名' });
+  if (isFeatureEnabled('feedback')) navItems.splice(isFeatureEnabled('petitions') ? 5 : 4, 0, { href: `${prefix}feedback.html`, label: '意見・質問' });
+  const items = navItems.map(item => ({ ...item, href: item.href.startsWith('../') || item.href.startsWith('http') ? item.href : `${prefix}${item.href}` }));
 
   if (store.isDemoMode() && !document.getElementById('demo-mode-banner')) {
     const banner = document.createElement('div');
@@ -72,31 +81,31 @@ export function initCommonLayout(activePage) {
 
   const headerEl = document.getElementById('site-header');
   if (headerEl) {
-    const navLinksHtml = NAV_ITEMS.map(item => {
+    const navLinksHtml = items.map(item => {
       const current = item.href === activePage ? ' aria-current="page"' : '';
       return `<a href="${item.href}"${current}>${item.label}</a>`;
     }).join('');
 
     const authHtml = user
       ? `
-        <span class="nav-user-name desktop-only">${escapeHtml(user.displayName)}（${ROLE_LABELS[user.role] || user.role}）</span>
-        ${isStaffRole(user.role) ? `<a href="admin.html" class="nav-link-action desktop-only">管理画面</a>` : ''}
+        <span class="nav-user-name desktop-only">${escapeHtml(user.displayName)}（${getRoleLabel(user.role)}）</span>
+        ${isStaffRole(user.role) ? `<a href="${adminHome}" class="nav-link-action desktop-only">管理画面</a>` : ''}
         <button type="button" id="nav-logout-btn" class="nav-link-muted desktop-only">ログアウト</button>
       `
-      : `<a href="login.html" class="nav-link-action desktop-only">ログイン</a>`;
+      : `<a href="${prefix}login.html" class="nav-link-action desktop-only">ログイン</a>`;
 
     const mobileAuthHtml = user
       ? `
-        <div style="font-size:0.875rem;color:var(--text-secondary);">ログイン中：<strong>${escapeHtml(user.displayName)}</strong>（${ROLE_LABELS[user.role] || user.role}）</div>
-        ${isStaffRole(user.role) ? `<a href="admin.html" class="btn btn-primary" style="width:100%;">管理画面を開く</a>` : ''}
+        <div style="font-size:0.875rem;color:var(--text-secondary);">ログイン中：<strong>${escapeHtml(user.displayName)}</strong>（${getRoleLabel(user.role)}）</div>
+        ${isStaffRole(user.role) ? `<a href="${adminHome}" class="btn btn-primary" style="width:100%;">管理画面を開く</a>` : ''}
         <button type="button" id="mobile-logout-btn" class="btn btn-secondary" style="width:100%;">ログアウト</button>
       `
-      : `<a href="login.html" class="btn btn-primary" style="width:100%;">ログインする</a>`;
+      : `<a href="${prefix}login.html" class="btn btn-primary" style="width:100%;">ログインする</a>`;
 
     headerEl.className = 'site-header';
     headerEl.innerHTML = `
       <div class="nav-inner">
-        <a href="index.html" class="brand" aria-label="橘中学校 生徒会公式プラットフォーム ホーム">
+        <a href="${prefix}index.html" class="brand" aria-label="橘中学校 生徒会公式プラットフォーム ホーム">
           <span>橘中学校</span>
           <span class="brand-sub">生徒会</span>
         </a>
@@ -105,12 +114,12 @@ export function initCommonLayout(activePage) {
         </nav>
         <div class="nav-actions">
           ${authHtml}
-          <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer" aria-label="メニューを開く">メニュー</button>
+          <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer" aria-label="メニューを開く"><span class="hamburger-lines" aria-hidden="true"><i></i><i></i><i></i></span></button>
         </div>
       </div>
       <div class="mobile-drawer" id="mobile-drawer" aria-label="モバイルナビゲーション">
         <div class="mobile-drawer-links">
-          ${NAV_ITEMS.map(item => {
+          ${items.map(item => {
             const current = item.href === activePage ? ' aria-current="page"' : '';
             return `<a href="${item.href}"${current}><span>${item.label}</span><span aria-hidden="true">→</span></a>`;
           }).join('')}
@@ -126,13 +135,13 @@ export function initCommonLayout(activePage) {
     const closeDrawer = () => {
       drawer?.classList.remove('open');
       menuBtn?.setAttribute('aria-expanded', 'false');
-      if (menuBtn) menuBtn.textContent = 'メニュー';
+      if (menuBtn) menuBtn.innerHTML = '<span class="hamburger-lines" aria-hidden="true"><i></i><i></i><i></i></span>';
     };
 
     menuBtn?.addEventListener('click', () => {
       const isOpen = drawer.classList.toggle('open');
       menuBtn.setAttribute('aria-expanded', String(isOpen));
-      menuBtn.textContent = isOpen ? '閉じる' : 'メニュー';
+      menuBtn.innerHTML = isOpen ? '<span class="hamburger-close">×</span>' : '<span class="hamburger-lines" aria-hidden="true"><i></i><i></i><i></i></span>';
     });
 
     document.addEventListener('keydown', (e) => {
@@ -145,7 +154,7 @@ export function initCommonLayout(activePage) {
     const handleLogout = () => {
       logoutUser();
       showToast('ログアウトしました。');
-      setTimeout(() => { location.href = 'index.html'; }, 350);
+      setTimeout(() => { location.href = `${prefix}index.html`; }, 350);
     };
     document.getElementById('nav-logout-btn')?.addEventListener('click', handleLogout);
     document.getElementById('mobile-logout-btn')?.addEventListener('click', handleLogout);
@@ -153,7 +162,7 @@ export function initCommonLayout(activePage) {
 
   const footerEl = document.getElementById('site-footer');
   if (footerEl) {
-    const policy = evaluateAccessPolicy(store.getState().accessSchedule, user?.role || 'guest');
+    const policy = store.checkAccessSchedule();
     footerEl.className = 'site-footer';
     footerEl.innerHTML = `
       <div class="container">
@@ -162,16 +171,16 @@ export function initCommonLayout(activePage) {
             <strong style="color:var(--text-primary);font-size:0.95rem;">橘中学校 生徒会公式プラットフォーム</strong>
             <div style="margin-top:4px;">生徒の声を可視化し、学校生活の改善へつなげる公式窓口</div>
           </div>
-          <div>${statusDot(policy.restricted ? '現在は授業時間帯のため閲覧専用' : '意見・署名の受付中', policy.restricted ? 'pending' : 'active')}</div>
+          <div>${statusDot(!policy.allowed ? '現在はアクセス制限時間' : 'サイト公開中', !policy.allowed ? 'pending' : 'active')}</div>
         </div>
         <nav class="footer-nav" aria-label="フッターナビゲーション">
-          ${NAV_ITEMS.map(i => `<a href="${i.href}">${i.label}</a>`).join('')}
-          <a href="privacy.html">プライバシー・個人情報保護方針</a>
-          <a href="login.html">ログイン・検証設定</a>
-          ${user && isStaffRole(user.role) ? '<a href="admin.html">生徒会・教職員 管理画面</a>' : ''}
+          ${items.map(i => `<a href="${i.href}">${i.label}</a>`).join('')}
+          <a href="${prefix}privacy.html">プライバシー・個人情報保護方針</a>
+          <a href="${prefix}login.html">ログイン</a>
+          ${user && isStaffRole(user.role) ? `<a href="${adminHome}">生徒会・教職員 管理画面</a>` : ''}
         </nav>
         <div class="footer-foot">
-          <span>平日 08:15〜16:00（昼休み 12:40〜13:20 を除く）は生徒の投稿・署名を制限しています。</span>
+          <span>平日 08:15〜16:00（昼休み 13:15〜13:55 を除く）は一般生徒のアクセスを制限しています。</span>
           <span>© 橘中学校 生徒会執行部</span>
         </div>
       </div>

@@ -5,6 +5,8 @@
 
   const { escapeHtml, showToast } = window.TachibanaUI;
   const Store = window.TachibanaStore;
+  const flags = Store.loadState().featureFlags || {};
+  document.querySelectorAll(`[data-tab="petitions"], #panel-petitions, [data-tab="feedback"], #panel-feedback`).forEach(el => { const key = el.matches(`[data-tab="petitions"], #panel-petitions`) ? "petitions" : "feedback"; if (!flags[key]) el.hidden = true; });
 
 export function initAdminPage() {
     const guardEl = document.getElementById("admin-access-guard");
@@ -17,7 +19,7 @@ export function initAdminPage() {
         <div class="alert-box alert-danger" style="max-width:640px; margin:48px auto; padding:32px;">
           <h1 style="font-size:1.35rem; margin:0 0 12px;">管理画面へのアクセス権限がありません</h1>
           <p style="margin:0 0 20px;">このページは生徒会役員・教職員・システム管理者専用です。一般生徒アカウントおよび未ログイン状態では管理機能を利用できません。</p>
-          <a class="btn btn-primary" href="login.html">管理者アカウントでログイン</a>
+          <a class="btn btn-primary" href="../login.html">管理者アカウントでログイン</a>
         </div>
       `;
       appEl.style.display = "none";
@@ -608,10 +610,7 @@ export function initAdminPage() {
                   <td>${escapeHtml(u.studentId)}</td>
                   <td>
                     <select class="btn-xs" data-user-role="${escapeHtml(u.uid)}" ${u.uid === user.uid ? "disabled" : ""}>
-                      <option value="student" ${u.role === "student" ? "selected" : ""}>一般生徒</option>
-                      <option value="officer" ${u.role === "officer" ? "selected" : ""}>生徒会役員</option>
-                      <option value="teacher" ${u.role === "teacher" ? "selected" : ""} ${!Store.hasRole("admin") ? "disabled" : ""}>教職員</option>
-                      <option value="admin" ${u.role === "admin" ? "selected" : ""} ${!Store.hasRole("admin") ? "disabled" : ""}>システム管理者</option>
+                      ${(state.customRoles || [{id:"student",label:"一般生徒",level:1},{id:"officer",label:"生徒会役員",level:2},{id:"teacher",label:"教職員",level:3},{id:"admin",label:"管理者",level:4}]).map(r => `<option value="${escapeHtml(r.id)}" ${u.role === r.id ? "selected" : ""} ${r.level >= 3 && !Store.hasRole("admin") ? "disabled" : ""}>${escapeHtml(r.label)}</option>`).join("")}
                     </select>
                   </td>
                   <td><span class="badge ${u.active ? "badge-success" : "badge-danger"}">${u.active ? "有効" : "停止中"}</span></td>
