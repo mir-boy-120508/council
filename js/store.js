@@ -405,6 +405,15 @@
     logout,
     hasRole,
     checkAccessSchedule,
+    syncFirebaseUser(profile) {
+      const state = loadState();
+      const user = { uid: profile.uid, email: profile.email || '', displayName: profile.displayName || profile.email || 'ログインユーザー', role: profile.role || 'student', active: profile.active === true };
+      const index = state.users.findIndex(item => item.uid === user.uid);
+      if (index >= 0) state.users[index] = { ...state.users[index], ...user };
+      else state.users.push(user);
+      saveState(state);
+      return loginAs(user.uid, true);
+    },
 
     enableSampleData() {
       const state = loadState();

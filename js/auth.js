@@ -1,4 +1,6 @@
 import { store } from './store.js';
+import { auth } from './firebase.js';
+import { signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
 export const ROLE_LABELS = {
   student: '一般生徒',
@@ -20,8 +22,9 @@ export function getRoleLabel(role) {
   return ROLE_LABELS[role] || store.getState().customRoles?.find(r => r.id === role)?.label || role;
 }
 
-export function logoutUser() {
+export async function logoutUser() {
   store.logout();
+  try { await signOut(auth); } catch (error) { console.warn('Firebaseログアウトに失敗しました', error); }
 }
 
 // ローカル試作：メールアドレスに紐づく登録ユーザーの権限を取得します。

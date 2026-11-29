@@ -1,11 +1,6 @@
-import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {
-  getAuth,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { isFirebaseConfigured } from "./firebase-config.js";
+import { auth as sharedAuth, db as sharedDb } from "./firebase.js";
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
   getFirestore,
   collection,
@@ -22,17 +17,10 @@ import {
   limit,
   serverTimestamp,
   runTransaction
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-let app = null;
-let auth = null;
-let db = null;
-
-if (isFirebaseConfigured()) {
-  app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  db = getFirestore(app);
-}
+const auth = sharedAuth;
+const db = sharedDb;
 
 export const STAGE_LABELS = [
   "1. 受付",
@@ -77,8 +65,8 @@ export const Backend = {
       }
       try {
         const userSnap = await getDoc(doc(db, "users", user.uid));
-        const profile = userSnap.exists() ? userSnap.data() : { role: "student", active: true };
-        if (profile.active === false) {
+        const profile = userSnap.exists() ? userSnap.data() : null;
+        if (!profile || profile.active !== true) {
           await signOut(auth);
           callback(null, null);
           return;

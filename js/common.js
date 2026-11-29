@@ -2,7 +2,7 @@ import { getCurrentUser, isStaffRole, logoutUser, ROLE_LABELS, getRoleLabel } fr
 import { store } from './store.js';
 import { isFeatureEnabled } from './core/site-control.js';
 import { enforceSitePolicy } from './core/site-manager.js';
-import { applyFeatureVisibility } from './core/site-control.js';
+import { applyFeatureVisibility, syncRemoteSiteSettings } from './core/site-control.js';
 
 window.TachibanaUI = { escapeHtml, showToast };
 
@@ -52,7 +52,8 @@ export function showToast(message) {
   window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
 }
 
-export function initCommonLayout(activePage) {
+export async function initCommonLayout(activePage) {
+  await syncRemoteSiteSettings();
   if (!enforceSitePolicy()) return;
   applyFeatureVisibility();
   const user = getCurrentUser();
@@ -151,10 +152,10 @@ export function initCommonLayout(activePage) {
       }
     });
 
-    const handleLogout = () => {
-      logoutUser();
+    const handleLogout = async () => {
+      await logoutUser();
       showToast('ログアウトしました。');
-      setTimeout(() => { location.href = `${prefix}index.html`; }, 350);
+      setTimeout(() => { location.href = `${prefix}index.html`; }, 200);
     };
     document.getElementById('nav-logout-btn')?.addEventListener('click', handleLogout);
     document.getElementById('mobile-logout-btn')?.addEventListener('click', handleLogout);
