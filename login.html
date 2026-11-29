@@ -1,101 +1,32 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Countil Firebase診断</title>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ログイン | Countil</title><link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/admin.css">
 </head>
-<body>
-  <h1>Firebase診断</h1>
-
-  <p id="status">読み込み中...</p>
-
-  <form id="login-form">
-    <input id="email" type="email" placeholder="メールアドレス" required>
-    <input id="password" type="password" placeholder="パスワード" required>
-    <button type="submit">ログイン診断</button>
-  </form>
-
-  <pre id="log"></pre>
-
+<body class="countil-login">
+  <header class="login-header"><a href="index.html" class="brand"><span>橘中学校</span><span class="brand-sub">生徒会</span></a><a href="index.html" class="login-back">サイトへ戻る</a></header>
+  <main class="login-main"><section class="login-card">
+    <span class="eyebrow">COUNTIL ACCOUNT</span><h1>ログイン</h1><p class="page-lead">登録済みアカウントでログインしてください。</p>
+    <form id="login-form">
+      <div class="field"><label class="field-label" for="email">メールアドレス</label><input class="field-control" id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label class="field-label" for="password">パスワード</label><input class="field-control" id="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary login-submit" type="submit">ログイン</button>
+    </form><p id="login-message" class="inline-notice" role="status" hidden></p>
+    <p class="login-note">アカウント登録は管理者が行います。ログインできない場合は生徒会または顧問教職員へお問い合わせください。</p>
+  </section></main>
+  <footer class="login-footer">橘中学校 生徒会公式プラットフォーム</footer>
   <script type="module">
-    const status = document.getElementById('status');
-    const log = document.getElementById('log');
-
-    function show(message) {
-      log.textContent += message + '\n';
-      status.textContent = message;
-    }
-
-    try {
-      show('① JavaScript起動');
-
-      const { auth, db } = await import('./js/firebase.js');
-
-      show('② Firebaseモジュール読み込み成功');
-
-      const { signInWithEmailAndPassword } =
-        await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
-
-      const { doc, getDoc } =
-        await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
-
-      show('③ Firebase Auth・Firestore読み込み成功');
-
-      document.getElementById('login-form')
-        .addEventListener('submit', async (event) => {
-
-          event.preventDefault();
-          log.textContent = '';
-
-          try {
-            show('④ ログイン処理開始');
-
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-
-            const result = await signInWithEmailAndPassword(
-              auth, email, password
-            );
-
-            show('⑤ Firebase認証成功');
-
-            const userDoc = await getDoc(
-              doc(db, 'users', result.user.uid)
-            );
-
-            show('⑥ Firestore取得成功');
-
-            if (!userDoc.exists()) {
-              show('⑦ ユーザーデータが存在しません');
-              return;
-            }
-
-            const data = userDoc.data();
-
-            show('⑦ データ確認成功');
-            show('role: ' + data.role);
-            show('active: ' + data.active);
-
-            if (data.active === true) {
-              show('⑧ アカウント有効');
-            } else {
-              show('⑧ アカウント無効');
-            }
-
-          } catch (error) {
-            show('エラー発生');
-            show('コード: ' + error.code);
-            show('内容: ' + error.message);
-          }
-        });
-
-    } catch (error) {
-      show('Firebase読み込みエラー');
-      show('コード: ' + (error.code || 'なし'));
-      show('内容: ' + error.message);
-    }
+    import { auth, authPersistence } from './js/firebase.js';
+    import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+    import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+    import { db } from './js/firebase.js';
+    import { store } from './js/store.js';
+    const form=document.getElementById('login-form'), message=document.getElementById('login-message'), button=form.querySelector('button');
+    function show(text,kind='warning'){message.hidden=false;message.textContent=text;message.className='inline-notice '+(kind==='success'?'is-success':'is-warning');}
+    function errorText(code){return ({'auth/invalid-credential':'メールアドレスまたはパスワードが正しくありません。','auth/user-not-found':'アカウントが見つかりません。','auth/wrong-password':'パスワードが正しくありません。','auth/too-many-requests':'試行回数が多いため、一時的に制限されています。時間をおいてください。','auth/invalid-email':'メールアドレスの形式をご確認ください。','auth/network-request-failed':'通信に失敗しました。ネットワークをご確認ください。'})[code]|| 'ログインできませんでした。入力内容と接続を確認してください。';}
+    await authPersistence;
+    onAuthStateChanged(auth,async user=>{if(!user)return;try{const snap=await getDoc(doc(db,'users',user.uid));if(!snap.exists()||snap.data().active!==true){await signOut(auth);show('アカウントが未登録、または停止されています。管理者へお問い合わせください。');return;}const profile=snap.data();store.syncFirebaseUser({uid:user.uid,email:user.email,displayName:profile.displayName,role:profile.role,active:profile.active});if(['admin','teacher','officer'].includes(profile.role)){location.replace('admin/index.html');}else{location.replace('index.html');}}catch(e){show('ログイン状態の確認に失敗しました。再度ログインしてください。');console.error(e);}});
+    form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;button.textContent='確認中…';message.hidden=true;try{await signInWithEmailAndPassword(auth,document.getElementById('email').value.trim(),document.getElementById('password').value);show('ログインしました。画面を移動します。','success');}catch(error){show(errorText(error.code));console.error(error);}finally{button.disabled=false;button.textContent='ログイン';}});
   </script>
-</body>
-</html>
+</body></html>

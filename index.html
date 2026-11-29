@@ -87,7 +87,7 @@
     import { getCurrentUser } from './js/auth.js';
     import { evaluateAccessPolicy } from './js/access-control.js';
 
-    initCommonLayout('index.html');
+    await initCommonLayout('index.html');
 
     const user = getCurrentUser();
     const state = store.getState();

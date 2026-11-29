@@ -46,7 +46,7 @@
     import { initCommonLayout, escapeHtml, statusDot } from './js/common.js';
     import { store } from './js/store.js';
 
-    initCommonLayout('events.html');
+    await initCommonLayout('events.html');
 
     const events = store.getState().events;
     const upcoming = events.filter(e => ['upcoming', 'ongoing'].includes(e.status));

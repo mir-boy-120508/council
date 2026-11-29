@@ -75,7 +75,7 @@
     import { getCurrentUser } from './js/auth.js';
     import { evaluateAccessPolicy } from './js/access-control.js';
 
-    initCommonLayout('petitions.html');
+    await initCommonLayout('petitions.html');
 
     const user = getCurrentUser();
     const policy = evaluateAccessPolicy(store.getState().accessControl, user?.role || 'guest');

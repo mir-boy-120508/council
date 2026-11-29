@@ -79,7 +79,7 @@
     import { getCurrentUser } from './js/auth.js';
     import { evaluateAccessPolicy } from './js/access-control.js';
 
-    initCommonLayout('feedback.html');
+    await initCommonLayout('feedback.html');
 
     const user = getCurrentUser();
     const policy = evaluateAccessPolicy(store.getState().accessControl, user?.role || 'guest');

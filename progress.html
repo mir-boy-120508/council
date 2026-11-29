@@ -52,7 +52,7 @@
     import { initCommonLayout, escapeHtml, statusDot } from './js/common.js';
     import { store, PROGRESS_STAGES } from './js/store.js';
 
-    initCommonLayout('progress.html');
+    await initCommonLayout('progress.html');
 
     let filterStatus = 'all';
     const container = document.getElementById('progress-container');
