@@ -8,35 +8,32 @@ const db = admin.firestore();
  * 授業時間帯アクセス制限チェック（日本時間 Asia/Tokyo）
  */
 async function assertAccessAllowed(uid, role) {
-  if (role === "teacher" || role === "admin") return;
-
+  if (["officer", "teacher", "admin"].includes(role)) return;
   const settingsSnap = await db.doc("settings/accessControl").get();
   if (!settingsSnap.exists) return;
   const ac = settingsSnap.data();
   if (!ac.enabled || ac.emergencyOverride) return;
-
-  const nowJst = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" }));
-  const day = nowJst.getDay();
-  if (day === 0 || day === 6) return;
-
-  const toMin = (str) => {
-    const [h, m] = (str || "00:00").split(":").map(Number);
-    return h * 60 + m;
-  };
-  const cur = nowJst.getHours() * 60 + nowJst.getMinutes();
-  const morningStart = toMin(ac.morningStart || "08:15");
-  const lunchStart = toMin(ac.lunchStart || "12:35");
-  const lunchEnd = toMin(ac.lunchEnd || "13:20");
-  const afterSchoolStart = toMin(ac.afterSchoolStart || "16:00");
-
-  if (cur < morningStart || (cur >= lunchStart && cur < lunchEnd) || cur >= afterSchoolStart) {
-    return;
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
+  const get = (key) => parts.find(p => p.type === key)?.value || "00";
+  const ymd = `${get("year")}-${get("month")}-${get("day")}`;
+  const current = Number(get("hour")) * 60 + Number(get("minute"));
+  const exception = (ac.exceptions || []).find(item => item.date === ymd);
+  if (exception?.allowAll === true) return;
+  if (exception?.blockAll === true) throw new HttpsError("failed-precondition", exception.label || "本日はアクセス制限されています。");
+  if (exception?.start && exception?.end) {
+    const toMin = value => { const [h, m] = value.split(":").map(Number); return h * 60 + m; };
+    if (current >= toMin(exception.start) && current < toMin(exception.end)) return;
   }
-
-  throw new HttpsError(
-    "failed-precondition",
-    `現在は授業時間帯のため操作が制限されています。昼休み（${ac.lunchStart}〜${ac.lunchEnd}）または放課後（${ac.afterSchoolStart}以降）にご利用ください。`
-  );
+  const weekday = new Date(`${ymd}T12:00:00+09:00`).getDay();
+  if (ac.weekdaysOnly !== false && (weekday === 0 || weekday === 6)) return;
+  const toMin = (value, fallback) => { const [h, m] = (value || fallback).split(":").map(Number); return h * 60 + m; };
+  const morning = toMin(ac.morningStart, "08:15");
+  const lunchStart = toMin(ac.lunchStart, "13:15");
+  const lunchEnd = toMin(ac.lunchEnd, "13:55");
+  const afterSchool = toMin(ac.afterSchoolStart, "16:00");
+  if (current < morning || (current >= lunchStart && current < lunchEnd) || current >= afterSchool) return;
+  throw new HttpsError("failed-precondition", `時間帯アクセス制限中です。昼休み（${ac.lunchStart || "13:15"}〜${ac.lunchEnd || "13:55"}）または16:00以降にご利用ください。`);
 }
 
 /**
