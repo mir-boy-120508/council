@@ -321,9 +321,10 @@ function bindEventsForm() {
     const data = Object.fromEntries(new FormData(form).entries());
     const id = data.id;
     delete data.id;
-    const startAt = `${data.date || ''}T${data.time || '00:00'}`;
+    const firstTime = String(data.time || '').match(/\b([0-2]?\d):([0-5]\d)\b/);
+    const startAt = firstTime ? `${data.date || ''}T${firstTime[1].padStart(2, '0')}:${firstTime[2]}:00` : `${data.date || ''}T00:00:00`;
     data.startAt = startAt;
-    data.published = true;
+    if (!id) data.published = false;
     try {
       await saveDocument(COLLECTIONS.events, id, data, id ? 'イベントを更新' : 'イベントを作成');
       resetForm(form);
@@ -479,7 +480,7 @@ function bindProgressForm() {
     const id = data.id;
     delete data.id;
     data.currentStage = Number(data.currentStage || 1);
-    data.published = true;
+    if (!id) data.published = false;
     try {
       await saveDocument(COLLECTIONS.progress, id, data, id ? '進捗を更新' : '進捗を作成');
       resetForm(form);
@@ -562,10 +563,10 @@ function renderUsers() {
       <td>${escapeHTML(ROLE_LABELS[user.role] || user.role || '未設定')}</td>
       <td>${escapeHTML(dateText(user.updatedAt || user.createdAt))}<br>${user.active ? '有効' : '停止中'}</td>
       <td class="admin-actions">
-        <select class="btn-xs" data-user-role="${escapeHTML(user.id)}" ${user.id === auth.currentUser?.uid ? 'disabled' : ''}>
+        <select class="btn-xs" data-user-role="${escapeHTML(user.id)}" ${user.id === auth.currentUser?.uid || (user.role === 'admin' && !canAdmin()) ? 'disabled' : ''}>
           ${Object.entries(ROLE_LABELS).map(([role, label]) => `<option value="${role}" ${user.role === role ? 'selected' : ''}>${label}</option>`).join('')}
         </select>
-        ${user.id !== auth.currentUser?.uid ? `<button class="btn-xs" data-user-active="${escapeHTML(user.id)}">${user.active ? '停止' : '有効化'}</button>` : '<small>現在のアカウント</small>'}
+        ${user.id !== auth.currentUser?.uid && !(user.role === 'admin' && !canAdmin()) ? `<button class="btn-xs" data-user-active="${escapeHTML(user.id)}">${user.active ? '停止' : '有効化'}</button>` : '<small>変更不可</small>'}
       </td>
     </tr>`).join('');
   tbody.querySelectorAll('[data-user-role]').forEach(select => select.onchange = async () => {
@@ -601,12 +602,12 @@ async function loadSchedule() {
   const settingsSnap = await getDoc(doc(db, COLLECTIONS.settings, 'accessControl'));
   const settings = settingsSnap.exists() ? settingsSnap.data() : {};
   const values = {
-    enabled: settings.enabled ?? false,
+    enabled: settings.enabled ?? true,
     weekdaysOnly: settings.weekdaysOnly ?? true,
-    restrictedStart: settings.restrictedStart || '08:15',
-    restrictedEnd: settings.restrictedEnd || '16:00',
-    lunchBreakStart: settings.lunchBreakStart || '12:30',
-    lunchBreakEnd: settings.lunchBreakEnd || '13:00',
+    morningStart: settings.morningStart || settings.restrictedStart || '08:15',
+    afterSchoolStart: settings.afterSchoolStart || settings.restrictedEnd || '16:00',
+    lunchStart: settings.lunchStart || settings.lunchBreakStart || '13:15',
+    lunchEnd: settings.lunchEnd || settings.lunchBreakEnd || '13:55',
     emergencyOverride: settings.emergencyOverride ?? false,
     overrideReason: settings.overrideReason || ''
   };
@@ -697,39 +698,21 @@ export async function initAdminPage() {
 }
 
 export async function refreshAll() {
-  try {
-    const jobs = [
-      readCollection(COLLECTIONS.news, 'publishedAt'),
-      readCollection(COLLECTIONS.events, 'startAt'),
-      readCollection(COLLECTIONS.petitions, 'createdAt'),
-      readCollection(COLLECTIONS.feedback, 'createdAt'),
-      readCollection(COLLECTIONS.progress, 'updatedAt'),
-      readCollection(COLLECTIONS.rules, 'updatedAt')
-    ];
-    if (canTeacher()) jobs.push(readCollection(COLLECTIONS.users, 'updatedAt'), readCollection(COLLECTIONS.logs, 'createdAt'));
-    else jobs.push(Promise.resolve([]), Promise.resolve([]));
-
-    const [news, events, petitions, feedback, progress, rules, users, logs] = await Promise.all(jobs);
-    cached = { news, events, petitions, feedback, progress, rules, users, logs };
-    updateCounts();
-    renderNews();
-    renderEvents();
-    renderPetitions();
-    renderFeedback();
-    renderProgress();
-    renderRules();
-    renderUsers();
-    renderLogs();
-    await loadSchedule();
-  } catch (error) {
-    console.error('管理データの読み込みエラー', error);
-    const notice = document.createElement('div');
-    notice.className = 'inline-notice';
-    notice.textContent = '管理データを読み込めませんでした。Firestore Rulesと接続設定を確認してください。';
-    const root = $('#admin-app');
-    if (root && !root.querySelector('[data-admin-load-error]')) {
-      notice.dataset.adminLoadError = 'true';
-      root.prepend(notice);
-    }
-  }
+  const names = [COLLECTIONS.news, COLLECTIONS.events, COLLECTIONS.petitions, COLLECTIONS.feedback, COLLECTIONS.progress, COLLECTIONS.rules];
+  if (canTeacher()) names.push(COLLECTIONS.users, COLLECTIONS.logs);
+  const results = await Promise.all(names.map(async name => {
+    try { return { name, rows: await readCollection(name, name === COLLECTIONS.events ? 'startAt' : name === COLLECTIONS.news ? 'publishedAt' : name === COLLECTIONS.logs ? 'createdAt' : 'updatedAt') }; }
+    catch (error) { return { name, error, rows: [] }; }
+  }));
+  const failed = results.filter(result => result.error);
+  const byName = Object.fromEntries(results.map(result => [result.name, result.rows]));
+  cached = { news: byName.news || [], events: byName.events || [], petitions: byName.petitions || [], feedback: byName.feedback || [], progress: byName.progress || [], rules: byName.schoolRules || [], users: byName.users || [], logs: byName.auditLogs || [] };
+  updateCounts(); renderNews(); renderEvents(); renderPetitions(); renderFeedback(); renderProgress(); renderRules(); renderUsers(); renderLogs();
+  try { await loadSchedule(); } catch (error) { failed.push({ name: COLLECTIONS.settings, error }); console.error('アクセス設定の読み込みに失敗:', error); }
+  const root = $('#admin-app');
+  let notice = root?.querySelector('[data-admin-load-error]');
+  if (failed.length) {
+    if (!notice) { notice = document.createElement('div'); notice.dataset.adminLoadError = 'true'; notice.className = 'inline-notice is-warning'; root?.prepend(notice); }
+    notice.textContent = `一部の管理データを読み込めませんでした（${failed.map(x => `${x.name}: ${x.error?.code || x.error?.message || 'エラー'}`).join(' / ')}）。権限または接続をご確認ください。`;
+  } else if (notice) notice.remove();
 }

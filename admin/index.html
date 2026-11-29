@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
-  <header id="site-header"></header>
+  <header id="site-header" class="admin-header"><div class="admin-header-inner"><a class="brand" href="../index.html"><span>橘中学校</span><span class="brand-sub">生徒会</span></a><span class="admin-header-label">管理ワークスペース</span><button type="button" id="admin-logout" class="login-back admin-logout">ログアウト</button><a class="login-back" href="../index.html">サイトへ戻る</a></div></header>
   <main id="admin-root">
     <div id="admin-access-guard">
       <div class="container"><div class="inline-notice">認証状態を確認しています……</div></div>
@@ -109,10 +109,10 @@
           <div class="form-section" style="max-width:640px;"><form id="form-admin-schedule">
             <div class="field"><label class="check-label"><input type="checkbox" name="enabled"><span>授業時間帯の生徒投稿・署名制限を有効にする</span></label></div>
             <div class="field"><label class="check-label"><input type="checkbox" name="weekdaysOnly"><span>平日（月曜〜金曜）のみ適用する</span></label></div>
-            <div class="field"><label class="field-label">制限開始時刻</label><input type="time" name="restrictedStart" class="field-control"></div>
-            <div class="field"><label class="field-label">制限終了時刻</label><input type="time" name="restrictedEnd" class="field-control"></div>
-            <div class="field"><label class="field-label">昼休み開放開始時刻</label><input type="time" name="lunchBreakStart" class="field-control"></div>
-            <div class="field"><label class="field-label">昼休み開放終了時刻</label><input type="time" name="lunchBreakEnd" class="field-control"></div>
+            <div class="field"><label class="field-label">制限開始時刻</label><input type="time" name="morningStart" class="field-control"></div>
+            <div class="field"><label class="field-label">制限終了時刻</label><input type="time" name="afterSchoolStart" class="field-control"></div>
+            <div class="field"><label class="field-label">昼休み開放開始時刻</label><input type="time" name="lunchStart" class="field-control"></div>
+            <div class="field"><label class="field-label">昼休み開放終了時刻</label><input type="time" name="lunchEnd" class="field-control"></div>
             <div class="field"><label class="check-label"><input type="checkbox" name="emergencyOverride"><span>行事・緊急対応のため制限を一時解除する</span></label></div>
             <div class="field"><label class="field-label">一時解除の理由（生徒向け表示）</label><input type="text" name="overrideReason" class="field-control" placeholder="例：生徒総会当日につき終日受付中"></div>
             <button type="submit" class="btn btn-primary">設定を保存する</button>
@@ -124,7 +124,6 @@
   </main>
   <footer id="site-footer"></footer>
   <script type="module">
-    import { initCommonLayout } from '../js/common.js';
     import { initAdminPage } from './admin.js';
     import { auth, authPersistence, db } from '../js/firebase.js';
     import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -136,9 +135,10 @@
     app.style.display = 'none';
     await authPersistence;
 
+    document.getElementById('admin-logout')?.addEventListener('click', async () => { await signOut(auth); location.replace('../login.html'); });
     onAuthStateChanged(auth, async (user) => {
       try {
-        if (!user) { location.replace('../login.html'); return; }
+        if (!user) { location.replace('../login.html?return=admin'); return; }
         const userSnap = await getDoc(doc(db, 'users', user.uid));
         if (!userSnap.exists()) { await signOut(auth); location.replace('../login.html'); return; }
         const profile = userSnap.data();
