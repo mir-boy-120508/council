@@ -1,3 +1,4 @@
+
 /**
  * Countil 管理画面
  * 管理画面専用の処理をこのファイルに集約。
@@ -695,53 +696,21 @@ export async function initAdminPage() {
   }
 }
 
-
 export async function refreshAll() {
-  const root = $('#admin-app');
-
-  // 古いエラー表示を削除
-  root?.querySelector('[data-admin-load-error]')?.remove();
-
-  const targets = [
-    ['news', COLLECTIONS.news, 'publishedAt'],
-    ['events', COLLECTIONS.events, 'startAt'],
-    ['petitions', COLLECTIONS.petitions, 'createdAt'],
-    ['feedback', COLLECTIONS.feedback, 'createdAt'],
-    ['progress', COLLECTIONS.progress, 'updatedAt'],
-    ['rules', COLLECTIONS.rules, 'updatedAt']
-  ];
-
-  if (canTeacher()) {
-    targets.push(
-      ['users', COLLECTIONS.users, 'updatedAt'],
-      ['logs', COLLECTIONS.logs, 'createdAt']
-    );
-  }
-
-  const result = {};
-
   try {
-    // 一つずつ読み込んで、失敗箇所を特定する
-    for (const [key, collectionName, sortField] of targets) {
-      try {
-        result[key] = await readCollection(collectionName, sortField);
-        console.log(`読み込み成功: ${collectionName}`);
-      } catch (error) {
-        console.error(`読み込み失敗: ${collectionName}`, error);
+    const jobs = [
+      readCollection(COLLECTIONS.news, 'publishedAt'),
+      readCollection(COLLECTIONS.events, 'startAt'),
+      readCollection(COLLECTIONS.petitions, 'createdAt'),
+      readCollection(COLLECTIONS.feedback, 'createdAt'),
+      readCollection(COLLECTIONS.progress, 'updatedAt'),
+      readCollection(COLLECTIONS.rules, 'updatedAt')
+    ];
+    if (canTeacher()) jobs.push(readCollection(COLLECTIONS.users, 'updatedAt'), readCollection(COLLECTIONS.logs, 'createdAt'));
+    else jobs.push(Promise.resolve([]), Promise.resolve([]));
 
-        throw new Error(
-          `コレクション「${collectionName}」の読み込みに失敗しました。\n` +
-          `エラーコード: ${error.code || '不明'}\n` +
-          `詳細: ${error.message || error}`
-        );
-      }
-    }
-
-    result.users ??= [];
-    result.logs ??= [];
-
-    cached = result;
-
+    const [news, events, petitions, feedback, progress, rules, users, logs] = await Promise.all(jobs);
+    cached = { news, events, petitions, feedback, progress, rules, users, logs };
     updateCounts();
     renderNews();
     renderEvents();
@@ -751,31 +720,16 @@ export async function refreshAll() {
     renderRules();
     renderUsers();
     renderLogs();
-
-    try {
-      await loadSchedule();
-      console.log('読み込み成功: systemSettings/accessControl');
-    } catch (error) {
-      console.error('設定読み込み失敗: systemSettings/accessControl', error);
-
-      throw new Error(
-        `設定「systemSettings/accessControl」の読み込みに失敗しました。\n` +
-        `エラーコード: ${error.code || '不明'}\n` +
-        `詳細: ${error.message || error}`
-      );
-    }
-
-    console.log('管理データの読み込み完了');
-
+    await loadSchedule();
   } catch (error) {
-    console.error('管理データ読み込みエラー:', error);
-
+    console.error('管理データの読み込みエラー', error);
     const notice = document.createElement('div');
     notice.className = 'inline-notice';
-    notice.dataset.adminLoadError = 'true';
-    notice.style.whiteSpace = 'pre-wrap';
-    notice.textContent = error.message || '管理データの読み込みに失敗しました。';
-
-    root?.prepend(notice);
+    notice.textContent = '管理データを読み込めませんでした。Firestore Rulesと接続設定を確認してください。';
+    const root = $('#admin-app');
+    if (root && !root.querySelector('[data-admin-load-error]')) {
+      notice.dataset.adminLoadError = 'true';
+      root.prepend(notice);
+    }
   }
 }
