@@ -188,6 +188,14 @@ async function saveDocument(collectionName, id, data, actionLabel) {
     }
   }
 
+console.log('--- Countil Firestore Debug ---');
+console.log('Collection:', collectionName);
+console.log('Document ID:', ref.id);
+console.log('Auth UID:', auth.currentUser?.uid);
+console.log('createdBy:', payload.createdBy);
+console.log('Payload:', payload);
+console.log('------------------------------');
+  
   await setDoc(ref, payload, { merge: true });
 
   await audit(actionLabel, collectionName, ref.id);
