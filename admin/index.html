@@ -3,1163 +3,158 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>管理画面 | 橘中学校 生徒会公式プラットフォーム</title>
-
   <link rel="stylesheet" href="../css/site.css">
   <link rel="stylesheet" href="../css/admin.css">
 </head>
-
 <body>
-
-  <!-- 共通ヘッダー -->
   <header id="site-header"></header>
-
   <main id="admin-root">
-
-    <!-- 認証確認画面 -->
     <div id="admin-access-guard">
-      <div class="container">
-        <div class="inline-notice">
-          認証状態を確認しています……
-        </div>
-      </div>
+      <div class="container"><div class="inline-notice">認証状態を確認しています……</div></div>
     </div>
-
-    <!-- 管理画面本体 -->
     <div id="admin-app" style="display:none;">
-
-      <!-- ページヘッダー -->
       <div class="container">
-
         <div class="page-header" style="padding-bottom:28px;">
-
-          <span class="eyebrow">
-            生徒会執行部・顧問教職員 ワークスペース
-          </span>
-
+          <span class="eyebrow">生徒会執行部・顧問教職員 ワークスペース</span>
           <h1>プラットフォーム管理</h1>
-
-          <p
-            id="admin-user-meta"
-            class="page-lead"
-            style="font-size:0.9375rem;"
-          ></p>
-
+          <p id="admin-user-meta" class="page-lead" style="font-size:0.9375rem;"></p>
         </div>
-
       </div>
-
-      <!-- 管理メニュー -->
       <nav class="admin-subnav" aria-label="管理項目切り替え">
-
         <div class="admin-subnav-inner">
-
-          <a class="admin-tab-btn" href="access/index.html">
-            アクセス制限
-          </a>
-
-          <a class="admin-tab-btn" href="features/index.html">
-            機能公開設定
-          </a>
-
-          <a class="admin-tab-btn" href="roles/index.html">
-            ロール管理
-          </a>
-
-          <a class="admin-tab-btn" href="tests/index.html">
-            検証・テスト
-          </a>
-
-          <button
-            type="button"
-            class="admin-tab-btn active"
-            data-tab="news"
-          >
-            お知らせ
-            <span class="admin-count" id="count-news"></span>
-          </button>
-
-          <button
-            type="button"
-            class="admin-tab-btn"
-            data-tab="events"
-          >
-            イベント
-            <span class="admin-count" id="count-events"></span>
-          </button>
-
-          <button
-            type="button"
-            class="admin-tab-btn"
-            data-tab="petitions"
-          >
-            提案・署名
-            <span class="admin-count" id="count-petitions"></span>
-          </button>
-
-          <button
-            type="button"
-            class="admin-tab-btn"
-            data-tab="feedback"
-          >
-            意見・質問
-            <span class="admin-count" id="count-feedback"></span>
-          </button>
-
-          <button
-            type="button"
-            class="admin-tab-btn"
-            data-tab="progress"
-          >
-            活動の進捗
-            <span class="admin-count" id="count-progress"></span>
-          </button>
-
-          <button
-            type="button"
-            class="admin-tab-btn"
-            data-tab="rules"
-          >
-            校内ルール承認
-            <span class="admin-count" id="count-rules"></span>
-          </button>
-
-          <button
-            type="button"
-            class="admin-tab-btn"
-            data-tab="users"
-          >
-            アカウント・引き継ぎ
-            <span class="admin-count" id="count-users"></span>
-          </button>
-
-          <button
-            type="button"
-            class="admin-tab-btn"
-            data-tab="schedule"
-          >
-            アクセス時間制限
-          </button>
-
-          <button
-            type="button"
-            class="admin-tab-btn"
-            data-tab="logs"
-          >
-            操作履歴
-            <span class="admin-count" id="count-logs"></span>
-          </button>
-
+          <a class="admin-tab-btn" href="access/index.html">アクセス制限</a>
+          <a class="admin-tab-btn" href="features/index.html">機能公開設定</a>
+          <a class="admin-tab-btn" href="roles/index.html">ロール管理</a>
+          <a class="admin-tab-btn" href="tests/index.html">検証・テスト</a>
+          <button type="button" class="admin-tab-btn active" data-tab="news">お知らせ <span class="admin-count" id="count-news"></span></button>
+          <button type="button" class="admin-tab-btn" data-tab="events">イベント <span class="admin-count" id="count-events"></span></button>
+          <button type="button" class="admin-tab-btn" data-tab="petitions">提案・署名 <span class="admin-count" id="count-petitions"></span></button>
+          <button type="button" class="admin-tab-btn" data-tab="feedback">意見・質問 <span class="admin-count" id="count-feedback"></span></button>
+          <button type="button" class="admin-tab-btn" data-tab="progress">活動の進捗 <span class="admin-count" id="count-progress"></span></button>
+          <button type="button" class="admin-tab-btn" data-tab="rules">校内ルール承認 <span class="admin-count" id="count-rules"></span></button>
+          <button type="button" class="admin-tab-btn" data-tab="users">アカウント・引き継ぎ <span class="admin-count" id="count-users"></span></button>
+          <button type="button" class="admin-tab-btn" data-tab="schedule">アクセス時間制限</button>
+          <button type="button" class="admin-tab-btn" data-tab="logs">操作履歴 <span class="admin-count" id="count-logs"></span></button>
         </div>
-
       </nav>
-
-      <!-- 管理コンテンツ -->
       <div class="container">
-
-        <!-- 1. お知らせ -->
-        <section
-          class="admin-panel active"
-          id="panel-news"
-        >
-
-          <div class="admin-bar">
-
-            <h2>お知らせ管理</h2>
-
-            <button
-              type="button"
-              class="btn btn-primary"
-              data-toggle-drawer="drawer-news"
-              data-default-label="＋ 新規お知らせを作成"
-            >
-              ＋ 新規お知らせを作成
-            </button>
-
+        <section class="admin-panel active" id="panel-news">
+          <div class="admin-bar"><h2>お知らせ管理</h2><button type="button" class="btn btn-primary" data-toggle-drawer="drawer-news" data-default-label="＋ 新規お知らせを作成">＋ 新規お知らせを作成</button></div>
+          <div class="admin-drawer" id="drawer-news">
+            <div class="form-section"><form id="form-admin-news">
+              <input type="hidden" name="id">
+              <div class="field"><label class="field-label">タイトル</label><input type="text" name="title" class="field-control" required></div>
+              <div class="field"><label class="field-label">カテゴリー</label><select name="category" class="field-control"><option value="公式発表">公式発表</option><option value="お知らせ">お知らせ</option><option value="活動報告">活動報告</option></select></div>
+              <div class="field"><label class="field-label">公開状態</label><select name="status" class="field-control"><option value="published">公開する</option><option value="draft">下書き保存</option></select></div>
+              <div class="field"><label class="field-label">概要（一覧表示用）</label><input type="text" name="summary" class="field-control" required></div>
+              <div class="field"><label class="field-label">本文</label><textarea name="body" class="field-control" required></textarea></div>
+              <button type="submit" class="btn btn-primary">保存する</button>
+            </form></div>
           </div>
-
-          <div
-            class="admin-drawer"
-            id="drawer-news"
-          >
-
-            <div class="form-section">
-
-              <form id="form-admin-news">
-
-                <input type="hidden" name="id">
-
-                <div class="field">
-                  <label class="field-label">タイトル</label>
-                  <input
-                    type="text"
-                    name="title"
-                    class="field-control"
-                    required
-                  >
-                </div>
-
-                <div class="field">
-                  <label class="field-label">カテゴリー</label>
-
-                  <select
-                    name="category"
-                    class="field-control"
-                  >
-                    <option value="公式発表">公式発表</option>
-                    <option value="お知らせ">お知らせ</option>
-                    <option value="活動報告">活動報告</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label class="field-label">公開状態</label>
-
-                  <select
-                    name="status"
-                    class="field-control"
-                  >
-                    <option value="published">公開する</option>
-                    <option value="draft">下書き保存</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label class="field-label">
-                    概要（一覧表示用）
-                  </label>
-
-                  <input
-                    type="text"
-                    name="summary"
-                    class="field-control"
-                    required
-                  >
-                </div>
-
-                <div class="field">
-                  <label class="field-label">本文</label>
-
-                  <textarea
-                    name="body"
-                    class="field-control"
-                    required
-                  ></textarea>
-                </div>
-
-                <button
-                  type="submit"
-                  class="btn btn-primary"
-                >
-                  保存する
-                </button>
-
-              </form>
-
-            </div>
-
-          </div>
-
-          <div class="admin-table-wrap">
-
-            <table class="admin-table">
-
-              <thead>
-                <tr>
-                  <th>日付</th>
-                  <th>区分</th>
-                  <th>タイトル・概要</th>
-                  <th>状態</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-
-              <tbody id="tbody-admin-news"></tbody>
-
-            </table>
-
-          </div>
-
+          <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>日付</th><th>区分</th><th>タイトル・概要</th><th>状態</th><th>操作</th></tr></thead><tbody id="tbody-admin-news"></tbody></table></div>
         </section>
-
-        <!-- 2. イベント -->
-        <section
-          class="admin-panel"
-          id="panel-events"
-        >
-
-          <div class="admin-bar">
-
-            <h2>イベント管理</h2>
-
-            <button
-              type="button"
-              class="btn btn-primary"
-              data-toggle-drawer="drawer-events"
-              data-default-label="＋ 新規イベントを作成"
-            >
-              ＋ 新規イベントを作成
-            </button>
-
-          </div>
-
-          <div
-            class="admin-drawer"
-            id="drawer-events"
-          >
-
-            <div class="form-section">
-
-              <form id="form-admin-events">
-
-                <input type="hidden" name="id">
-
-                <div class="field">
-                  <label class="field-label">イベント名</label>
-
-                  <input
-                    type="text"
-                    name="title"
-                    class="field-control"
-                    required
-                  >
-                </div>
-
-                <div class="field">
-                  <label class="field-label">開催日</label>
-
-                  <input
-                    type="date"
-                    name="date"
-                    class="field-control"
-                    required
-                  >
-                </div>
-
-                <div class="field">
-                  <label class="field-label">時間</label>
-
-                  <input
-                    type="text"
-                    name="time"
-                    class="field-control"
-                    placeholder="例：14:20 〜 15:30"
-                    required
-                  >
-                </div>
-
-                <div class="field">
-                  <label class="field-label">開催場所</label>
-
-                  <input
-                    type="text"
-                    name="location"
-                    class="field-control"
-                    required
-                  >
-                </div>
-
-                <div class="field">
-                  <label class="field-label">状態</label>
-
-                  <select
-                    name="status"
-                    class="field-control"
-                  >
-                    <option value="upcoming">開催予定</option>
-                    <option value="past">終了</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label class="field-label">概要</label>
-
-                  <textarea
-                    name="summary"
-                    class="field-control"
-                    required
-                  ></textarea>
-                </div>
-
-                <div class="field">
-                  <label class="field-label">
-                    参加案内・実施報告
-                  </label>
-
-                  <input
-                    type="text"
-                    name="notes"
-                    class="field-control"
-                  >
-                </div>
-
-                <button
-                  type="submit"
-                  class="btn btn-primary"
-                >
-                  保存する
-                </button>
-
-              </form>
-
-            </div>
-
-          </div>
-
-          <div class="admin-table-wrap">
-
-            <table class="admin-table">
-
-              <thead>
-                <tr>
-                  <th>日時</th>
-                  <th>場所</th>
-                  <th>イベント名</th>
-                  <th>状態</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-
-              <tbody id="tbody-admin-events"></tbody>
-
-            </table>
-
-          </div>
-
+        <section class="admin-panel" id="panel-events">
+          <div class="admin-bar"><h2>イベント管理</h2><button type="button" class="btn btn-primary" data-toggle-drawer="drawer-events" data-default-label="＋ 新規イベントを作成">＋ 新規イベントを作成</button></div>
+          <div class="admin-drawer" id="drawer-events"><div class="form-section"><form id="form-admin-events">
+            <input type="hidden" name="id">
+            <div class="field"><label class="field-label">イベント名</label><input type="text" name="title" class="field-control" required></div>
+            <div class="field"><label class="field-label">開催日</label><input type="date" name="date" class="field-control" required></div>
+            <div class="field"><label class="field-label">時間</label><input type="text" name="time" class="field-control" placeholder="例：14:20 〜 15:30" required></div>
+            <div class="field"><label class="field-label">開催場所</label><input type="text" name="location" class="field-control" required></div>
+            <div class="field"><label class="field-label">状態</label><select name="status" class="field-control"><option value="upcoming">開催予定</option><option value="past">終了</option></select></div>
+            <div class="field"><label class="field-label">概要</label><textarea name="summary" class="field-control" required></textarea></div>
+            <div class="field"><label class="field-label">参加案内・実施報告</label><input type="text" name="notes" class="field-control"></div>
+            <button type="submit" class="btn btn-primary">保存する</button>
+          </form></div></div>
+          <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>日時</th><th>場所</th><th>イベント名</th><th>状態</th><th>操作</th></tr></thead><tbody id="tbody-admin-events"></tbody></table></div>
         </section>
-
-        <!-- 3. 提案・署名 -->
-        <section
-          class="admin-panel"
-          id="panel-petitions"
-        >
-
-          <div class="admin-bar">
-            <h2>提案・署名管理</h2>
-          </div>
-
-          <div class="admin-table-wrap">
-
-            <table class="admin-table">
-
-              <thead>
-                <tr>
-                  <th>提案タイトル</th>
-                  <th>賛同数</th>
-                  <th>状態</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-
-              <tbody id="tbody-admin-petitions"></tbody>
-
-            </table>
-
-          </div>
-
+        <section class="admin-panel" id="panel-petitions"><div class="admin-bar"><h2>提案・署名管理</h2></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>提案タイトル</th><th>賛同数</th><th>状態</th><th>操作</th></tr></thead><tbody id="tbody-admin-petitions"></tbody></table></div></section>
+        <section class="admin-panel" id="panel-feedback"><div class="admin-bar"><h2>受信した意見・質問（非公開）</h2></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>受信日時</th><th>区分</th><th>内容・対応メモ</th><th>状態</th><th>操作</th></tr></thead><tbody id="tbody-admin-feedback"></tbody></table></div></section>
+        <section class="admin-panel" id="panel-progress">
+          <div class="admin-bar"><h2>活動の進捗管理</h2><button type="button" class="btn btn-primary" data-toggle-drawer="drawer-progress" data-default-label="＋ 新規進捗案件を追加">＋ 新規進捗案件を追加</button></div>
+          <div class="admin-drawer" id="drawer-progress"><div class="form-section"><form id="form-admin-progress">
+            <input type="hidden" name="id">
+            <div class="field"><label class="field-label">案件タイトル</label><input type="text" name="title" class="field-control" required></div>
+            <div class="field"><label class="field-label">ステータス</label><select name="status" class="field-control"><option value="in_progress">対応中</option><option value="completed">完了</option><option value="not_realized">実現しなかった</option><option value="not_started">未着手</option></select></div>
+            <div class="field"><label class="field-label">現在の段階（1〜6）</label><select name="currentStage" class="field-control"><option value="1">1：受付</option><option value="2">2：署名募集</option><option value="3">3：生徒会検討</option><option value="4">4：学校提出</option><option value="5">5：学校協議</option><option value="6">6：結果報告</option></select></div>
+            <div class="field"><label class="field-label">概要</label><textarea name="summary" class="field-control" required></textarea></div>
+            <div class="field"><label class="field-label">生徒会からの説明</label><textarea name="explanation" class="field-control"></textarea></div>
+            <div class="field"><label class="field-label">結果・実現しなかった理由・代替策</label><textarea name="outcomeReason" class="field-control"></textarea></div>
+            <button type="submit" class="btn btn-primary">保存する</button>
+          </form></div></div>
+          <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>案件タイトル</th><th>現在段階</th><th>状態</th><th>操作</th></tr></thead><tbody id="tbody-admin-progress"></tbody></table></div>
         </section>
-
-        <!-- 4. 意見・質問 -->
-        <section
-          class="admin-panel"
-          id="panel-feedback"
-        >
-
-          <div class="admin-bar">
-            <h2>受信した意見・質問（非公開）</h2>
-          </div>
-
-          <div class="admin-table-wrap">
-
-            <table class="admin-table">
-
-              <thead>
-                <tr>
-                  <th>受信日時</th>
-                  <th>区分</th>
-                  <th>内容・対応メモ</th>
-                  <th>状態</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-
-              <tbody id="tbody-admin-feedback"></tbody>
-
-            </table>
-
-          </div>
-
+        <section class="admin-panel" id="panel-rules">
+          <div class="admin-bar"><h2>校内のきまり承認・公開管理</h2><button type="button" class="btn btn-primary" data-toggle-drawer="drawer-rules" data-default-label="＋ ルール案を作成">＋ ルール案を作成</button></div>
+          <div class="inline-notice">生徒会役員が作成した改定案は「教職員の承認待ち」として保存され、顧問教職員（teacher）または管理者（admin）が承認した規定のみ公開されます。</div>
+          <div class="admin-drawer" id="drawer-rules"><div class="form-section"><form id="form-admin-rules">
+            <input type="hidden" name="id">
+            <div class="field"><label class="field-label">分野</label><select name="category" class="field-control"><option value="服装・身だしなみ">服装・身だしなみ</option><option value="持ち物・情報機器">持ち物・情報機器</option><option value="校内生活・安全">校内生活・安全</option></select></div>
+            <div class="field"><label class="field-label">規定タイトル</label><input type="text" name="title" class="field-control" required></div>
+            <div class="field"><label class="field-label">承認状態</label><select name="status" id="rule-status-select" class="field-control"><option value="pending_approval">教職員の承認待ち</option><option value="approved">承認済・公開</option></select></div>
+            <div class="field"><label class="field-label">概要</label><input type="text" name="summary" class="field-control" required></div>
+            <div class="field"><label class="field-label">条文本文</label><textarea name="body" class="field-control" required></textarea></div>
+            <button type="submit" class="btn btn-primary">保存する</button>
+          </form></div></div>
+          <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>分野</th><th>規定タイトル</th><th>承認状態</th><th>操作</th></tr></thead><tbody id="tbody-admin-rules"></tbody></table></div>
         </section>
-
-        <!-- 5. 活動の進捗 -->
-        <section
-          class="admin-panel"
-          id="panel-progress"
-        >
-
-          <div class="admin-bar">
-
-            <h2>活動の進捗管理</h2>
-
-            <button
-              type="button"
-              class="btn btn-primary"
-              data-toggle-drawer="drawer-progress"
-              data-default-label="＋ 新規進捗案件を追加"
-            >
-              ＋ 新規進捗案件を追加
-            </button>
-
-          </div>
-
-          <div
-            class="admin-drawer"
-            id="drawer-progress"
-          >
-
-            <div class="form-section">
-
-              <form id="form-admin-progress">
-
-                <input type="hidden" name="id">
-
-                <div class="field">
-                  <label class="field-label">案件タイトル</label>
-
-                  <input
-                    type="text"
-                    name="title"
-                    class="field-control"
-                    required
-                  >
-                </div>
-
-                <div class="field">
-                  <label class="field-label">ステータス</label>
-
-                  <select
-                    name="status"
-                    class="field-control"
-                  >
-                    <option value="in_progress">対応中</option>
-                    <option value="completed">完了</option>
-                    <option value="not_realized">実現しなかった</option>
-                    <option value="not_started">未着手</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label class="field-label">
-                    現在の段階（1〜6）
-                  </label>
-
-                  <select
-                    name="currentStage"
-                    class="field-control"
-                  >
-                    <option value="1">1：受付</option>
-                    <option value="2">2：署名募集</option>
-                    <option value="3">3：生徒会検討</option>
-                    <option value="4">4：学校提出</option>
-                    <option value="5">5：学校協議</option>
-                    <option value="6">6：結果報告</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label class="field-label">概要</label>
-
-                  <textarea
-                    name="summary"
-                    class="field-control"
-                    required
-                  ></textarea>
-                </div>
-
-                <div class="field">
-                  <label class="field-label">
-                    生徒会からの説明
-                  </label>
-
-                  <textarea
-                    name="explanation"
-                    class="field-control"
-                  ></textarea>
-                </div>
-
-                <div class="field">
-                  <label class="field-label">
-                    結果・実現しなかった理由・代替策
-                  </label>
-
-                  <textarea
-                    name="outcomeReason"
-                    class="field-control"
-                  ></textarea>
-                </div>
-
-                <button
-                  type="submit"
-                  class="btn btn-primary"
-                >
-                  保存する
-                </button>
-
-              </form>
-
-            </div>
-
-          </div>
-
-          <div class="admin-table-wrap">
-
-            <table class="admin-table">
-
-              <thead>
-                <tr>
-                  <th>案件タイトル</th>
-                  <th>現在段階</th>
-                  <th>状態</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-
-              <tbody id="tbody-admin-progress"></tbody>
-
-            </table>
-
-          </div>
-
+        <section class="admin-panel" id="panel-users">
+          <div class="admin-bar"><h2>アカウント権限・年度末役員引き継ぎ</h2></div>
+          <div class="form-section" style="margin-bottom:32px;"><p>新規ユーザーの登録とロール管理は、この一覧から権限変更・アカウント停止を行います。Firebase Authenticationの新規登録自体はFirebase Console側で行ってください。</p></div>
+          <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>氏名</th><th>メールアドレス</th><th>現在の権限</th><th>更新日</th><th>権限変更</th></tr></thead><tbody id="tbody-admin-users"></tbody></table></div>
         </section>
-
-        <!-- 6. 校内ルール承認 -->
-        <section
-          class="admin-panel"
-          id="panel-rules"
-        >
-
-          <div class="admin-bar">
-
-            <h2>校内のきまり承認・公開管理</h2>
-
-            <button
-              type="button"
-              class="btn btn-primary"
-              data-toggle-drawer="drawer-rules"
-              data-default-label="＋ ルール案を作成"
-            >
-              ＋ ルール案を作成
-            </button>
-
-          </div>
-
-          <div class="inline-notice">
-
-            生徒会役員が作成した改定案は「教職員の承認待ち」として保存され、
-            顧問教職員（teacher）または管理者（admin）が承認した規定のみ公開されます。
-
-          </div>
-
-          <div
-            class="admin-drawer"
-            id="drawer-rules"
-          >
-
-            <div class="form-section">
-
-              <form id="form-admin-rules">
-
-                <input type="hidden" name="id">
-
-                <div class="field">
-                  <label class="field-label">分野</label>
-
-                  <select
-                    name="category"
-                    class="field-control"
-                  >
-                    <option value="服装・身だしなみ">
-                      服装・身だしなみ
-                    </option>
-
-                    <option value="持ち物・情報機器">
-                      持ち物・情報機器
-                    </option>
-
-                    <option value="校内生活・安全">
-                      校内生活・安全
-                    </option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label class="field-label">規定タイトル</label>
-
-                  <input
-                    type="text"
-                    name="title"
-                    class="field-control"
-                    required
-                  >
-                </div>
-
-                <div class="field">
-                  <label class="field-label">承認状態</label>
-
-                  <select
-                    name="status"
-                    id="rule-status-select"
-                    class="field-control"
-                  >
-                    <option value="pending_approval">
-                      教職員の承認待ち
-                    </option>
-
-                    <option value="approved">
-                      承認済・公開
-                    </option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label class="field-label">概要</label>
-
-                  <input
-                    type="text"
-                    name="summary"
-                    class="field-control"
-                    required
-                  >
-                </div>
-
-                <div class="field">
-                  <label class="field-label">条文本文</label>
-
-                  <textarea
-                    name="body"
-                    class="field-control"
-                    required
-                  ></textarea>
-                </div>
-
-                <button
-                  type="submit"
-                  class="btn btn-primary"
-                >
-                  保存する
-                </button>
-
-              </form>
-
-            </div>
-
-          </div>
-
-          <div class="admin-table-wrap">
-
-            <table class="admin-table">
-
-              <thead>
-                <tr>
-                  <th>分野</th>
-                  <th>規定タイトル</th>
-                  <th>承認状態</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-
-              <tbody id="tbody-admin-rules"></tbody>
-
-            </table>
-
-          </div>
-
+        <section class="admin-panel" id="panel-schedule">
+          <div class="admin-bar"><h2>授業時間帯アクセス制限設定</h2></div>
+          <div class="form-section" style="max-width:640px;"><form id="form-admin-schedule">
+            <div class="field"><label class="check-label"><input type="checkbox" name="enabled"><span>授業時間帯の生徒投稿・署名制限を有効にする</span></label></div>
+            <div class="field"><label class="check-label"><input type="checkbox" name="weekdaysOnly"><span>平日（月曜〜金曜）のみ適用する</span></label></div>
+            <div class="field"><label class="field-label">制限開始時刻</label><input type="time" name="restrictedStart" class="field-control"></div>
+            <div class="field"><label class="field-label">制限終了時刻</label><input type="time" name="restrictedEnd" class="field-control"></div>
+            <div class="field"><label class="field-label">昼休み開放開始時刻</label><input type="time" name="lunchBreakStart" class="field-control"></div>
+            <div class="field"><label class="field-label">昼休み開放終了時刻</label><input type="time" name="lunchBreakEnd" class="field-control"></div>
+            <div class="field"><label class="check-label"><input type="checkbox" name="emergencyOverride"><span>行事・緊急対応のため制限を一時解除する</span></label></div>
+            <div class="field"><label class="field-label">一時解除の理由（生徒向け表示）</label><input type="text" name="overrideReason" class="field-control" placeholder="例：生徒総会当日につき終日受付中"></div>
+            <button type="submit" class="btn btn-primary">設定を保存する</button>
+          </form></div>
         </section>
-
-        <!-- 7. アカウント・引き継ぎ -->
-        <section
-          class="admin-panel"
-          id="panel-users"
-        >
-
-          <div class="admin-bar">
-
-            <h2>アカウント権限・年度末役員引き継ぎ</h2>
-
-          </div>
-
-          <div
-            class="form-section"
-            style="margin-bottom:32px;"
-          >
-
-            <p>
-              新規ユーザーの登録とロール管理は、専用ページから行います。
-            </p>
-
-            <a
-              class="btn btn-primary"
-              href="users/index.html"
-            >
-              ユーザー管理を開く
-            </a>
-
-          </div>
-
-          <div class="admin-table-wrap">
-
-            <table class="admin-table">
-
-              <thead>
-                <tr>
-                  <th>氏名</th>
-                  <th>メールアドレス</th>
-                  <th>現在の権限</th>
-                  <th>更新日</th>
-                  <th>権限変更</th>
-                </tr>
-              </thead>
-
-              <tbody id="tbody-admin-users"></tbody>
-
-            </table>
-
-          </div>
-
-        </section>
-
-        <!-- 8. アクセス時間制限 -->
-        <section
-          class="admin-panel"
-          id="panel-schedule"
-        >
-
-          <div class="admin-bar">
-            <h2>授業時間帯アクセス制限設定</h2>
-          </div>
-
-          <div
-            class="form-section"
-            style="max-width:640px;"
-          >
-
-            <form id="form-admin-schedule">
-
-              <div class="field">
-
-                <label class="check-label">
-
-                  <input
-                    type="checkbox"
-                    name="enabled"
-                  >
-
-                  <span>
-                    授業時間帯の生徒投稿・署名制限を有効にする
-                  </span>
-
-                </label>
-
-              </div>
-
-              <div class="field">
-
-                <label class="check-label">
-
-                  <input
-                    type="checkbox"
-                    name="weekdaysOnly"
-                  >
-
-                  <span>
-                    平日（月曜〜金曜）のみ適用する
-                  </span>
-
-                </label>
-
-              </div>
-
-              <div class="field">
-                <label class="field-label">制限開始時刻</label>
-
-                <input
-                  type="time"
-                  name="restrictedStart"
-                  class="field-control"
-                >
-              </div>
-
-              <div class="field">
-                <label class="field-label">制限終了時刻</label>
-
-                <input
-                  type="time"
-                  name="restrictedEnd"
-                  class="field-control"
-                >
-              </div>
-
-              <div class="field">
-                <label class="field-label">昼休み開放開始時刻</label>
-
-                <input
-                  type="time"
-                  name="lunchBreakStart"
-                  class="field-control"
-                >
-              </div>
-
-              <div class="field">
-                <label class="field-label">昼休み開放終了時刻</label>
-
-                <input
-                  type="time"
-                  name="lunchBreakEnd"
-                  class="field-control"
-                >
-              </div>
-
-              <div class="field">
-
-                <label class="check-label">
-
-                  <input
-                    type="checkbox"
-                    name="emergencyOverride"
-                  >
-
-                  <span>
-                    行事・緊急対応のため制限を一時解除する
-                  </span>
-
-                </label>
-
-              </div>
-
-              <div class="field">
-
-                <label class="field-label">
-                  一時解除の理由（生徒向け表示）
-                </label>
-
-                <input
-                  type="text"
-                  name="overrideReason"
-                  class="field-control"
-                  placeholder="例：生徒総会当日につき終日受付中"
-                >
-
-              </div>
-
-              <button
-                type="submit"
-                class="btn btn-primary"
-              >
-                設定を保存する
-              </button>
-
-            </form>
-
-          </div>
-
-        </section>
-
-        <!-- 9. 操作履歴 -->
-        <section
-          class="admin-panel"
-          id="panel-logs"
-        >
-
-          <div class="admin-bar">
-            <h2>監査・操作履歴</h2>
-          </div>
-
-          <div class="admin-table-wrap">
-
-            <table class="admin-table">
-
-              <thead>
-                <tr>
-                  <th>日時</th>
-                  <th>操作者</th>
-                  <th>種別</th>
-                  <th>詳細</th>
-                </tr>
-              </thead>
-
-              <tbody id="tbody-admin-logs"></tbody>
-
-            </table>
-
-          </div>
-
-        </section>
-
+        <section class="admin-panel" id="panel-logs"><div class="admin-bar"><h2>監査・操作履歴</h2></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>日時</th><th>操作者</th><th>種別</th><th>詳細</th></tr></thead><tbody id="tbody-admin-logs"></tbody></table></div></section>
       </div>
-
     </div>
-
   </main>
-
-  <!-- 共通フッター -->
   <footer id="site-footer"></footer>
-
-  <!-- Firebase認証・管理画面初期化 -->
   <script type="module">
-
     import { initCommonLayout } from '../js/common.js';
+    import { initAdminPage } from './admin.js';
+    import { auth, authPersistence, db } from '../js/firebase.js';
+    import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+    import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
-    import { initAdminPage } from '../js/admin.js';
-
-    import {
-      auth,
-      authPersistence,
-      db
-    } from '../js/firebase.js';
-
-    import {
-      onAuthStateChanged,
-      signOut
-    } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-
-    import {
-      doc,
-      getDoc
-    } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-
-
-    // 共通ヘッダー・フッターの初期化
     initCommonLayout('admin/index.html');
-
-
-    // HTML要素
     const guard = document.getElementById('admin-access-guard');
     const app = document.getElementById('admin-app');
     const userMeta = document.getElementById('admin-user-meta');
-
-
-    // 認証確認中は管理画面を非表示
     app.style.display = 'none';
-
-
-    // 認証確認メッセージ
-    guard.innerHTML = `
-      <div class="container">
-        <div class="inline-notice">
-          認証状態を確認しています……
-        </div>
-      </div>
-    `;
-
-
-    // Firebase認証状態の復元を待つ
     await authPersistence;
 
-
-    // ログイン状態の監視
     onAuthStateChanged(auth, async (user) => {
-
       try {
-
-        // ログインしていない場合
-        if (!user) {
-
-          location.replace('../login.html');
-          return;
-
-        }
-
-
-        // Firestoreからユーザー情報を取得
-        const userRef = doc(db, 'users', user.uid);
-
-        const userSnap = await getDoc(userRef);
-
-
-        // ユーザー情報が存在しない場合
-        if (!userSnap.exists()) {
-
-          await signOut(auth);
-
-          location.replace('../login.html');
-          return;
-
-        }
-
-
-        const userData = userSnap.data();
-
-
-        // アカウントが無効の場合
-        if (userData.active !== true) {
-
-          await signOut(auth);
-
-          location.replace('../login.html');
-          return;
-
-        }
-
-
-        // 管理画面へのアクセスを許可する権限
-        const allowedRoles = [
-          'admin',
-          'teacher',
-          'officer'
-        ];
-
-
-        // 権限がない場合
-        if (!allowedRoles.includes(userData.role)) {
-
-          location.replace('../index.html');
-          return;
-
-        }
-
-
-        // ユーザー情報を表示
-        userMeta.textContent =
-          `${userData.displayName || user.email} | ${userData.role}`;
-
-
-        // 認証成功
+        if (!user) { location.replace('../login.html'); return; }
+        const userSnap = await getDoc(doc(db, 'users', user.uid));
+        if (!userSnap.exists()) { await signOut(auth); location.replace('../login.html'); return; }
+        const profile = userSnap.data();
+        if (profile.active !== true) { await signOut(auth); location.replace('../login.html'); return; }
+        if (!['admin', 'teacher', 'officer'].includes(profile.role)) { location.replace('../index.html'); return; }
+        userMeta.textContent = `${profile.displayName || user.email} | ${profile.role}`;
         guard.innerHTML = '';
-
         app.style.display = '';
-
-
-        // 管理画面本体を初期化
-        initAdminPage();
-
-
+        await initAdminPage();
       } catch (error) {
-
-        console.error(
-          'Admin authentication error:',
-          error
-        );
-
-
-        // エラー時は管理画面を表示しない
+        console.error('管理画面認証エラー:', error);
         app.style.display = 'none';
-
-
-        guard.innerHTML = `
-          <div class="container">
-            <div class="inline-notice">
-              認証確認に失敗しました。
-              時間をおいて再度アクセスしてください。
-            </div>
-          </div>
-        `;
-
+        guard.innerHTML = '<div class="container"><div class="inline-notice">認証確認に失敗しました。時間をおいて再度アクセスしてください。</div></div>';
       }
-
     });
-
   </script>
-
 </body>
 </html>
