@@ -2,193 +2,31 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ログイン | 橘中学校 生徒会公式プラットフォーム</title>
-  <link rel="stylesheet" href="css/site.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Countil 認証テスト</title>
 </head>
 <body>
+  <h1>JavaScript動作テスト</h1>
 
-  <main>
-    <div class="container-narrow">
+  <p id="status">JavaScriptが動作していません</p>
 
-      <div class="page-header">
-        <span class="eyebrow">学校アカウント認証</span>
-        <h1>ログイン</h1>
-        <p class="page-lead">
-          登録済みアカウントでログインしてください。
-        </p>
-      </div>
+  <form id="test-form">
+    <input type="email" placeholder="メールアドレス" required>
+    <input type="password" placeholder="パスワード" required>
+    <button type="submit">テスト送信</button>
+  </form>
 
-      <section class="band-tight">
-        <div class="form-section">
+  <script>
+    document.getElementById('status').textContent =
+      'JavaScriptは正常に動作しています！';
 
-          <div class="inline-notice">
-            Firebase Authenticationによる認証を使用しています。
-          </div>
+    document.getElementById('test-form')
+      .addEventListener('submit', function(event) {
+        event.preventDefault();
 
-          <form id="form-login">
-
-            <div class="field">
-              <label class="field-label" for="login-email">
-                メールアドレス
-                <span class="field-req">必須</span>
-              </label>
-
-              <input
-                type="email"
-                id="login-email"
-                class="field-control"
-                required
-                autocomplete="email"
-              >
-            </div>
-
-            <div class="field">
-              <label class="field-label" for="login-password">
-                パスワード
-                <span class="field-req">必須</span>
-              </label>
-
-              <input
-                type="password"
-                id="login-password"
-                class="field-control"
-                required
-                autocomplete="current-password"
-              >
-            </div>
-
-            <button
-              type="submit"
-              class="btn btn-primary"
-              id="login-button"
-              style="width:100%;"
-            >
-              ログインする
-            </button>
-
-          </form>
-
-          <div
-            id="login-error"
-            role="alert"
-            style="margin-top:16px;"
-          ></div>
-
-        </div>
-      </section>
-
-    </div>
-  </main>
-
-  <script type="module">
-
-    import {
-      auth,
-      authPersistence,
-      db
-    } from './js/firebase.js';
-
-    import {
-      signInWithEmailAndPassword
-    } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-
-    import {
-      doc,
-      getDoc
-    } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-
-    const form = document.getElementById('form-login');
-    const button = document.getElementById('login-button');
-    const errorArea = document.getElementById('login-error');
-
-    function showError(message) {
-      errorArea.textContent = message;
-      errorArea.className = 'inline-notice';
-    }
-
-    form.addEventListener('submit', async (e) => {
-
-      e.preventDefault();
-
-      errorArea.textContent = '';
-      button.disabled = true;
-      button.textContent = 'ログイン中…';
-
-      let stage = 'Firebase Authentication';
-
-      try {
-
-        await authPersistence;
-
-        const email = document
-          .getElementById('login-email')
-          .value.trim();
-
-        const password = document
-          .getElementById('login-password')
-          .value;
-
-        const credential = await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-        stage = 'Firestoreユーザー情報取得';
-
-        const user = credential.user;
-
-        const userRef = doc(db, 'users', user.uid);
-        const userSnap = await getDoc(userRef);
-
-        if (!userSnap.exists()) {
-          showError('Firestoreにユーザー情報が存在しません。');
-          button.disabled = false;
-          button.textContent = 'ログインする';
-          return;
-        }
-
-        stage = 'ユーザー権限確認';
-
-        const userData = userSnap.data();
-
-        if (userData.active !== true) {
-          showError('このアカウントは現在利用できません。');
-          button.disabled = false;
-          button.textContent = 'ログインする';
-          return;
-        }
-
-        if (
-          userData.role === 'admin' ||
-          userData.role === 'teacher' ||
-          userData.role === 'officer'
-        ) {
-          stage = '管理画面への移動';
-          location.href = 'admin/index.html';
-        } else {
-          location.href = 'index.html';
-        }
-
-      } catch (err) {
-
-        console.error('ログインエラー:', stage, err);
-
-        showError(
-          '処理段階: ' + stage +
-          '\nエラーコード: ' + (err.code || '不明') +
-          '\n詳細: ' + (err.message || '不明なエラー')
-        );
-
-        button.disabled = false;
-        button.textContent = 'ログインする';
-
-      }
-
-    });
-
+        document.getElementById('status').textContent =
+          'フォーム送信イベントも正常に動作しています！';
+      });
   </script>
-
 </body>
 </html>
