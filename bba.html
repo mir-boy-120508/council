@@ -1,0 +1,2041 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>長崎市立橘中学校 生徒会｜Countil</title>
+  <meta name="description" content="長崎市立橘中学校の生徒会公式プラットフォーム。お知らせ、行事、活動の進捗、提案・署名などを掲載しています。">
+
+  <meta property="og:title" content="長崎市立橘中学校 生徒会｜Countil">
+  <meta property="og:description" content="長崎市立橘中学校 生徒会公式プラットフォーム">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+
+  <link rel="stylesheet" href="css/site.css">
+
+  <style>
+    /* =========================================
+       COUNTIL — MAXIMUM VERSION
+       まずは盛る。削るのはそのあと。
+    ========================================= */
+
+    :root {
+      --c-blue: #1769e0;
+      --c-purple: #7654d6;
+      --c-orange: #f08b42;
+      --c-green: #3d9b70;
+      --c-pink: #e66e9b;
+      --c-cyan: #43a9c8;
+      --c-ink: #17181c;
+      --c-muted: #777b85;
+      --c-line: rgba(20, 25, 40, .12);
+      --c-shadow: 0 24px 70px rgba(30, 40, 70, .12);
+    }
+
+    html {
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+    }
+
+    body {
+      background: #f4f5f8;
+    }
+
+    .home-main {
+      width: 100%;
+      overflow: hidden;
+      color: var(--c-ink);
+    }
+
+    .home-main *,
+    .home-main *::before,
+    .home-main *::after {
+      box-sizing: border-box;
+    }
+
+    .home-section {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100svh;
+      padding: 55px clamp(24px, 7vw, 110px) 32px;
+      overflow: hidden;
+      isolation: isolate;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .home-section:focus-visible {
+      outline: 4px solid var(--c-blue);
+      outline-offset: -6px;
+    }
+
+    .home-section::before,
+    .home-section::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .home-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .home-index {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      color: rgba(20, 25, 40, .55);
+    }
+
+    .home-top-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border: 1px solid rgba(20, 25, 40, .13);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .65);
+      backdrop-filter: blur(12px);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .05em;
+    }
+
+    .home-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #39a66e;
+      box-shadow: 0 0 0 4px rgba(57, 166, 110, .13);
+    }
+
+    .home-content {
+      width: 100%;
+      max-width: 1180px;
+      margin: auto;
+      padding: 65px 0 75px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .home-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: rgba(20, 25, 40, .55);
+    }
+
+    .home-kicker::before {
+      content: "";
+      width: 25px;
+      height: 3px;
+      border-radius: 10px;
+      background: currentColor;
+    }
+
+    .home-heading {
+      margin: 0;
+      font-size: clamp(46px, 8vw, 100px);
+      line-height: 1.06;
+      font-weight: 750;
+      letter-spacing: -.065em;
+    }
+
+    .home-description {
+      max-width: 620px;
+      margin: 22px 0 0;
+      font-size: clamp(14px, 1.5vw, 18px);
+      line-height: 1.9;
+      color: rgba(20, 25, 40, .65);
+    }
+
+    .home-bottom {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .home-more {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-width: 190px;
+      min-height: 52px;
+      padding: 0 30px;
+      border-radius: 999px;
+      background: var(--c-ink);
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 9px 25px rgba(0, 0, 0, .15);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .home-more::after {
+      content: "→";
+      font-size: 17px;
+    }
+
+    .home-section:hover .home-more {
+      transform: translateY(-4px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, .2);
+    }
+
+    .home-bottom-note {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      color: rgba(20, 25, 40, .48);
+    }
+
+    .home-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .75);
+      border: 1px solid rgba(20, 25, 40, .08);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .home-card {
+      background: rgba(255, 255, 255, .86);
+      border: 1px solid rgba(255, 255, 255, .8);
+      border-radius: 24px;
+      box-shadow: var(--c-shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .home-mini-label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      color: #858995;
+    }
+
+    .home-decoration {
+      position: absolute;
+      z-index: -1;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .home-decoration.grid {
+      width: 270px;
+      height: 270px;
+      opacity: .16;
+      background-image: radial-gradient(currentColor 1.5px, transparent 1.5px);
+      background-size: 18px 18px;
+      border-radius: 0;
+    }
+
+    /* =========================================
+       00 INTRO
+    ========================================= */
+
+    .home-intro {
+      min-height: 110svh;
+      background:
+        radial-gradient(circle at 82% 20%, #dce7ff 0, transparent 30%),
+        radial-gradient(circle at 10% 85%, #f5e1ef 0, transparent 34%),
+        linear-gradient(135deg, #f7f8fc, #e9edf6);
+    }
+
+    .home-intro::before {
+      width: 560px;
+      height: 560px;
+      top: 10%;
+      right: -180px;
+      border: 1px solid rgba(50, 90, 180, .12);
+      box-shadow:
+        0 0 0 35px rgba(255,255,255,.14),
+        0 0 0 70px rgba(255,255,255,.12),
+        0 0 0 110px rgba(255,255,255,.1);
+    }
+
+    .home-intro::after {
+      width: 230px;
+      height: 230px;
+      left: -70px;
+      bottom: 8%;
+      background: linear-gradient(145deg, #f8d9e9, #e8d8ff);
+      filter: blur(1px);
+      opacity: .8;
+    }
+
+    .intro-content {
+      max-width: 1280px;
+    }
+
+    .intro-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: white;
+      box-shadow: 0 8px 25px rgba(40, 50, 90, .07);
+      font-size: 12px;
+      font-weight: 700;
+      color: #555b6b;
+    }
+
+    .intro-eyebrow span {
+      color: var(--c-blue);
+    }
+
+    .intro-title {
+      max-width: 1000px;
+      margin: 0;
+      font-size: clamp(55px, 11vw, 145px);
+      line-height: .98;
+      font-weight: 800;
+      letter-spacing: -.09em;
+    }
+
+    .intro-title .title-sub {
+      display: block;
+      margin-top: 24px;
+      font-size: clamp(18px, 2.5vw, 30px);
+      line-height: 1.4;
+      letter-spacing: -.03em;
+      font-weight: 500;
+      color: #686d7a;
+    }
+
+    .intro-title .title-accent {
+      color: var(--c-blue);
+    }
+
+    .intro-lead {
+      max-width: 590px;
+      margin: 28px 0 0;
+      font-size: 16px;
+      line-height: 2;
+      color: #737887;
+    }
+
+    .intro-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .intro-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 24px;
+      border-radius: 999px;
+      background: var(--c-blue);
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 9px 25px rgba(23, 105, 224, .2);
+    }
+
+    .intro-action.secondary {
+      background: white;
+      color: #303746;
+      box-shadow: 0 6px 20px rgba(30, 40, 70, .07);
+    }
+
+    .intro-board {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 14px;
+      margin-top: 65px;
+    }
+
+    .intro-panel {
+      min-height: 155px;
+      padding: 24px;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 35px rgba(30, 40, 70, .07);
+      border: 1px solid rgba(255,255,255,.8);
+    }
+
+    .intro-panel:nth-child(1) {
+      background: linear-gradient(135deg, #dce9ff, #c8dcff);
+    }
+
+    .intro-panel:nth-child(2) {
+      background: linear-gradient(135deg, #ffe8d9, #ffdcc6);
+    }
+
+    .intro-panel:nth-child(3) {
+      background: linear-gradient(135deg, #ddf3e6, #ccebd9);
+    }
+
+    .intro-panel small {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      color: rgba(20, 25, 40, .55);
+    }
+
+    .intro-panel strong {
+      font-size: clamp(19px, 2vw, 27px);
+      letter-spacing: -.05em;
+      font-weight: 750;
+    }
+
+    .intro-panel .panel-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 15px;
+      font-size: 11px;
+      color: rgba(20, 25, 40, .58);
+    }
+
+    .intro-panel .panel-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.65);
+      font-size: 20px;
+    }
+
+    .intro-quicklinks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 18px;
+    }
+
+    /* =========================================
+       NEWS
+    ========================================= */
+
+    .section-news {
+      background:
+        radial-gradient(circle at 85% 15%, #d3e5ff, transparent 34%),
+        linear-gradient(135deg, #e8f0ff, #dce7f7);
+    }
+
+    .section-news::before {
+      width: 400px;
+      height: 400px;
+      right: -120px;
+      bottom: 3%;
+      background: rgba(255,255,255,.35);
+    }
+
+    .news-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(240px, .7fr);
+      gap: 24px;
+      align-items: stretch;
+      margin-top: 42px;
+    }
+
+    .news-preview {
+      padding: 12px 28px;
+      border-radius: 24px;
+      background: white;
+      box-shadow: 0 20px 55px rgba(35, 70, 130, .09);
+    }
+
+    .news-item {
+      display: grid;
+      grid-template-columns: 90px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 23px 0;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    .news-item:last-child {
+      border-bottom: 0;
+    }
+
+    .news-date {
+      color: #858b98;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .news-line {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .news-tag {
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: #edf3ff;
+      color: #3769b5;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .news-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .news-side-card {
+      flex: 1;
+      padding: 23px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid white;
+    }
+
+    .news-side-card strong {
+      display: block;
+      font-size: 27px;
+      letter-spacing: -.05em;
+    }
+
+    .news-side-card p {
+      margin: 10px 0 0;
+      font-size: 12px;
+      line-height: 1.8;
+      color: #747b8b;
+    }
+
+    .news-feature {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-top: 15px;
+      padding: 20px;
+      border-radius: 18px;
+      background: #eaf1ff;
+    }
+
+    .news-feature strong {
+      font-size: 14px;
+    }
+
+    .news-feature span {
+      font-size: 22px;
+      color: var(--c-blue);
+    }
+
+    /* =========================================
+       EVENTS
+    ========================================= */
+
+    .section-events {
+      background:
+        radial-gradient(circle at 15% 20%, #ffe1c9, transparent 34%),
+        linear-gradient(135deg, #fff1e4, #f5e5d9);
+    }
+
+    .section-events::before {
+      width: 300px;
+      height: 300px;
+      right: 5%;
+      top: 15%;
+      border: 35px solid rgba(255,255,255,.28);
+      transform: rotate(22deg);
+      border-radius: 38px;
+    }
+
+    .events-layout {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 25px;
+      margin-top: 42px;
+    }
+
+    .calendar-preview {
+      padding: 30px;
+      border-radius: 25px;
+      background: white;
+      box-shadow: 0 20px 55px rgba(100, 60, 30, .09);
+    }
+
+    .calendar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 25px;
+    }
+
+    .calendar-month {
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -.05em;
+    }
+
+    .calendar-month small {
+      display: block;
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      color: #9b8e85;
+    }
+
+    .calendar-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: #fff0e3;
+      color: #d77b39;
+      font-size: 22px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+    }
+
+    .calendar-day {
+      min-height: 49px;
+      padding: 8px;
+      border-radius: 11px;
+      background: #f7f7f8;
+      font-size: 12px;
+      color: #777b85;
+    }
+
+    .calendar-day.header {
+      min-height: 27px;
+      background: transparent;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .calendar-day.active {
+      background: #ffe2c9;
+      color: #a65a25;
+      font-weight: 800;
+      box-shadow: inset 0 0 0 1px #f7cba7;
+    }
+
+    .calendar-day.muted {
+      opacity: .35;
+    }
+
+    .event-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .event-highlight {
+      flex: 1;
+      padding: 28px;
+      border-radius: 23px;
+      background: #f2a46e;
+      color: #492a18;
+      box-shadow: 0 16px 40px rgba(170, 90, 40, .13);
+    }
+
+    .event-highlight .big-number {
+      display: block;
+      font-size: 62px;
+      font-weight: 850;
+      line-height: 1;
+      letter-spacing: -.08em;
+    }
+
+    .event-highlight strong {
+      display: block;
+      margin-top: 14px;
+      font-size: 19px;
+    }
+
+    .event-highlight p {
+      margin: 10px 0 0;
+      font-size: 12px;
+      line-height: 1.8;
+      opacity: .75;
+    }
+
+    .event-note {
+      padding: 22px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.75);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    /* =========================================
+       PROGRESS
+    ========================================= */
+
+    .section-progress {
+      background:
+        radial-gradient(circle at 80% 20%, #d4f0df, transparent 32%),
+        linear-gradient(135deg, #e6f5eb, #d7eadf);
+    }
+
+    .section-progress::before {
+      width: 500px;
+      height: 500px;
+      left: -230px;
+      bottom: -230px;
+      border: 1px solid rgba(50, 130, 80, .15);
+      box-shadow: 0 0 0 35px rgba(255,255,255,.12), 0 0 0 70px rgba(255,255,255,.1);
+    }
+
+    .progress-layout {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 24px;
+      margin-top: 45px;
+    }
+
+    .progress-preview {
+      padding: 35px;
+      border-radius: 25px;
+      background: white;
+      box-shadow: 0 20px 55px rgba(30, 90, 50, .09);
+    }
+
+    .progress-preview-title {
+      margin: 12px 0 28px;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -.05em;
+    }
+
+    .progress-track {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+    }
+
+    .progress-step {
+      height: 10px;
+      border-radius: 20px;
+      background: #e9eceb;
+    }
+
+    .progress-step.done {
+      background: #4a9e6d;
+    }
+
+    .progress-step.current {
+      background: #9bc8a9;
+    }
+
+    .progress-step-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+      color: #89918c;
+      font-size: 10px;
+    }
+
+    .progress-status {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .progress-status-item {
+      padding: 18px;
+      border-radius: 16px;
+      background: #f2f7f3;
+    }
+
+    .progress-status-item small {
+      display: block;
+      color: #7e8c82;
+      font-size: 10px;
+    }
+
+    .progress-status-item strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 20px;
+    }
+
+    .progress-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-side-card {
+      flex: 1;
+      padding: 26px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.78);
+    }
+
+    .progress-side-card .number {
+      font-size: 48px;
+      font-weight: 850;
+      letter-spacing: -.08em;
+      color: #3d9363;
+    }
+
+    .progress-side-card strong {
+      display: block;
+      font-size: 16px;
+    }
+
+    .progress-side-card p {
+      font-size: 12px;
+      line-height: 1.8;
+      color: #78847c;
+    }
+
+    /* =========================================
+       PETITIONS
+    ========================================= */
+
+    .section-petitions {
+      background:
+        radial-gradient(circle at 85% 10%, #e7d7ff, transparent 33%),
+        linear-gradient(135deg, #f1eaff, #e5ddf5);
+    }
+
+    .section-petitions::before {
+      width: 250px;
+      height: 250px;
+      right: 8%;
+      bottom: 10%;
+      background: rgba(255,255,255,.35);
+      border-radius: 35%;
+      transform: rotate(25deg);
+    }
+
+    .petition-layout {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 24px;
+      margin-top: 42px;
+    }
+
+    .petition-preview {
+      padding: 34px;
+      border-radius: 25px;
+      background: white;
+      box-shadow: 0 20px 55px rgba(70, 40, 110, .1);
+    }
+
+    .petition-title {
+      margin: 20px 0;
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 800;
+      letter-spacing: -.055em;
+    }
+
+    .petition-meter {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #eeeaf5;
+    }
+
+    .petition-meter span {
+      display: block;
+      width: 65%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #8c6bd2, #b89ce9);
+    }
+
+    .petition-numbers {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 13px;
+      font-size: 11px;
+      color: #85808e;
+    }
+
+    .petition-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .petition-side-card {
+      flex: 1;
+      padding: 25px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.78);
+    }
+
+    .petition-side-card strong {
+      display: block;
+      font-size: 19px;
+    }
+
+    .petition-side-card p {
+      margin: 10px 0 0;
+      font-size: 12px;
+      line-height: 1.8;
+      color: #7e7789;
+    }
+
+    .petition-steps {
+      display: flex;
+      gap: 8px;
+      margin-top: 17px;
+    }
+
+    .petition-steps span {
+      flex: 1;
+      height: 7px;
+      border-radius: 10px;
+      background: #d9cbed;
+    }
+
+    .petition-steps span:first-child {
+      background: #8f6dcf;
+    }
+
+    /* =========================================
+       FEEDBACK
+    ========================================= */
+
+    .section-feedback {
+      background:
+        radial-gradient(circle at 15% 20%, #d4edf5, transparent 34%),
+        linear-gradient(135deg, #e7f4f7, #d9e9ee);
+    }
+
+    .section-feedback::before {
+      width: 340px;
+      height: 340px;
+      right: -120px;
+      top: 25%;
+      border: 1px solid rgba(30, 120, 145, .16);
+      box-shadow: 0 0 0 28px rgba(255,255,255,.12), 0 0 0 58px rgba(255,255,255,.1);
+    }
+
+    .feedback-layout {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 24px;
+      margin-top: 42px;
+    }
+
+    .feedback-preview {
+      padding: 32px;
+      border-radius: 25px;
+      background: white;
+      box-shadow: 0 20px 55px rgba(30, 80, 100, .09);
+    }
+
+    .feedback-field {
+      padding: 17px 20px;
+      border: 1px solid #e2e9ec;
+      border-radius: 12px;
+      color: #9ba4a9;
+      font-size: 13px;
+      margin-bottom: 13px;
+      background: #fbfcfd;
+    }
+
+    .feedback-field.large {
+      min-height: 115px;
+    }
+
+    .feedback-send {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 25px;
+      border-radius: 999px;
+      background: #347f96;
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .feedback-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .feedback-side-card {
+      flex: 1;
+      padding: 26px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.8);
+    }
+
+    .feedback-side-card strong {
+      display: block;
+      font-size: 20px;
+    }
+
+    .feedback-side-card p {
+      font-size: 12px;
+      line-height: 1.8;
+      color: #71828a;
+    }
+
+    .feedback-symbol {
+      display: flex;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .feedback-symbol span {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #e3f1f5;
+      color: #347f96;
+      font-size: 17px;
+    }
+
+    /* =========================================
+       SCHOOL RULES
+    ========================================= */
+
+    .section-rules {
+      background:
+        radial-gradient(circle at 85% 15%, #e8e5dc, transparent 34%),
+        linear-gradient(135deg, #f3f2ed, #e8e7df);
+    }
+
+    .rules-layout {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 24px;
+      margin-top: 42px;
+    }
+
+    .rules-preview {
+      padding: 14px 28px;
+      border-radius: 25px;
+      background: white;
+      box-shadow: 0 20px 55px rgba(60, 55, 40, .08);
+    }
+
+    .rule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 23px 0;
+      border-bottom: 1px solid #ededeb;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .rule-row:last-child {
+      border-bottom: 0;
+    }
+
+    .rule-status {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #e8f4eb;
+      color: #48865a;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .rules-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rules-side-card {
+      flex: 1;
+      padding: 25px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.8);
+    }
+
+    .rules-side-card strong {
+      display: block;
+      font-size: 20px;
+    }
+
+    .rules-side-card p {
+      margin: 10px 0 0;
+      font-size: 12px;
+      line-height: 1.8;
+      color: #818177;
+    }
+
+    /* =========================================
+       FOOTER NAV
+    ========================================= */
+
+    .home-footer-nav {
+      padding: 65px clamp(24px, 7vw, 110px);
+      background: #171a23;
+      color: white;
+    }
+
+    .footer-nav-title {
+      margin: 0 0 25px;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -.06em;
+    }
+
+    .footer-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .footer-nav-item {
+      padding: 20px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 15px;
+      color: white;
+      text-decoration: none;
+      background: rgba(255,255,255,.05);
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .footer-nav-item:hover {
+      background: rgba(255,255,255,.12);
+      transform: translateY(-3px);
+    }
+
+    .footer-nav-item small {
+      display: block;
+      margin-bottom: 9px;
+      font-size: 9px;
+      letter-spacing: .13em;
+      color: rgba(255,255,255,.5);
+    }
+
+    .footer-nav-item strong {
+      font-size: 14px;
+    }
+
+    .footer-nav-copy {
+      margin-top: 35px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255,255,255,.13);
+      color: rgba(255,255,255,.45);
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    /* =========================================
+       RESPONSIVE
+    ========================================= */
+
+    @media (max-width: 850px) {
+      .news-layout,
+      .events-layout,
+      .progress-layout,
+      .petition-layout,
+      .feedback-layout,
+      .rules-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .news-side,
+      .event-side,
+      .progress-side,
+      .petition-side,
+      .feedback-side,
+      .rules-side {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .intro-board {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .intro-panel:first-child {
+        grid-column: 1 / -1;
+      }
+
+      .footer-nav-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 650px) {
+      .home-section {
+        min-height: 100svh;
+        padding: 35px 22px 25px;
+      }
+
+      .home-content {
+        padding: 50px 0 60px;
+      }
+
+      .home-heading {
+        font-size: clamp(43px, 12vw, 66px);
+      }
+
+      .home-description {
+        font-size: 14px;
+      }
+
+      .home-top-tag {
+        font-size: 9px;
+        padding: 7px 10px;
+      }
+
+      .intro-title {
+        font-size: clamp(53px, 15vw, 88px);
+      }
+
+      .intro-title .title-sub {
+        font-size: 18px;
+      }
+
+      .intro-lead {
+        font-size: 13px;
+      }
+
+      .intro-board {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        margin-top: 38px;
+      }
+
+      .intro-panel {
+        min-height: 115px;
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      .intro-panel strong {
+        font-size: 17px;
+      }
+
+      .intro-panel:first-child strong {
+        font-size: 22px;
+      }
+
+      .intro-panel .panel-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        font-size: 16px;
+      }
+
+      .intro-actions {
+        gap: 8px;
+      }
+
+      .intro-action {
+        min-height: 42px;
+        padding: 0 16px;
+        font-size: 11px;
+      }
+
+      .news-preview,
+      .calendar-preview,
+      .progress-preview,
+      .petition-preview,
+      .feedback-preview,
+      .rules-preview {
+        padding: 20px;
+        border-radius: 17px;
+      }
+
+      .news-layout,
+      .events-layout,
+      .progress-layout,
+      .petition-layout,
+      .feedback-layout,
+      .rules-layout {
+        gap: 13px;
+        margin-top: 30px;
+      }
+
+      .news-item {
+        grid-template-columns: 62px 1fr;
+        gap: 10px;
+        padding: 17px 0;
+      }
+
+      .news-tag {
+        display: none;
+      }
+
+      .news-line {
+        font-size: 12px;
+      }
+
+      .news-date {
+        font-size: 9px;
+      }
+
+      .news-side,
+      .event-side,
+      .progress-side,
+      .petition-side,
+      .feedback-side,
+      .rules-side {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+
+      .news-side-card,
+      .event-highlight,
+      .event-note,
+      .progress-side-card,
+      .petition-side-card,
+      .feedback-side-card,
+      .rules-side-card {
+        padding: 19px;
+      }
+
+      .calendar-month {
+        font-size: 24px;
+      }
+
+      .calendar-day {
+        min-height: 38px;
+        padding: 6px 4px;
+        font-size: 10px;
+      }
+
+      .calendar-grid {
+        gap: 4px;
+      }
+
+      .progress-preview-title {
+        font-size: 19px;
+      }
+
+      .progress-status-item {
+        padding: 13px;
+      }
+
+      .progress-status-item strong {
+        font-size: 17px;
+      }
+
+      .progress-step-labels {
+        font-size: 8px;
+      }
+
+      .petition-title {
+        font-size: 22px;
+      }
+
+      .petition-numbers {
+        font-size: 9px;
+      }
+
+      .feedback-field {
+        padding: 15px;
+        font-size: 12px;
+      }
+
+      .rule-row {
+        font-size: 11px;
+        gap: 8px;
+        padding: 18px 0;
+      }
+
+      .rule-status {
+        font-size: 9px;
+      }
+
+      .home-more {
+        min-height: 46px;
+        min-width: 165px;
+        font-size: 12px;
+      }
+
+      .footer-nav-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .footer-nav-item {
+        padding: 15px;
+      }
+
+      .footer-nav-item strong {
+        font-size: 12px;
+      }
+
+      .home-footer-nav {
+        padding: 45px 22px;
+      }
+
+      .footer-nav-title {
+        font-size: 25px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .home-more,
+      .footer-nav-item {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header id="site-header"></header>
+
+<main class="home-main">
+
+  <!-- =====================================
+       00 INTRO
+  ====================================== -->
+
+  <section class="home-section home-intro">
+
+    <div class="home-top">
+      <span class="home-index">長崎市立橘中学校 · 生徒会</span>
+      <span class="home-top-tag">
+        <span class="home-dot"></span>
+        公式プラットフォーム
+      </span>
+    </div>
+
+    <div class="home-content intro-content">
+
+      <div class="intro-eyebrow">
+        <span>●</span>
+        TACHIBANA JUNIOR HIGH SCHOOL
+      </div>
+
+      <h1 class="intro-title">
+        <span class="title-accent">Countil.</span>
+        <span class="title-sub">長崎市立橘中学校 生徒会公式プラットフォーム</span>
+      </h1>
+
+      <p class="intro-lead">
+        生徒会からのお知らせ、学校行事、活動の進捗。
+        学校生活に関する情報を、ここから確認できます。
+      </p>
+
+      <div class="intro-actions">
+        <span class="intro-action">お知らせを見る　→</span>
+        <span class="intro-action secondary">活動の進捗を見る</span>
+      </div>
+
+      <div class="intro-board">
+
+        <div class="intro-panel">
+          <small>01 / INFORMATION</small>
+          <strong>生徒会からのお知らせ</strong>
+          <div class="panel-bottom">
+            <span>最新情報を確認</span>
+            <span class="panel-icon">✦</span>
+          </div>
+        </div>
+
+        <div class="intro-panel">
+          <small>02 / EVENTS</small>
+          <strong>行事・イベント</strong>
+          <div class="panel-bottom">
+            <span>予定をチェック</span>
+            <span class="panel-icon">▦</span>
+          </div>
+        </div>
+
+        <div class="intro-panel">
+          <small>03 / PROGRESS</small>
+          <strong>活動の進捗</strong>
+          <div class="panel-bottom">
+            <span>取り組みを確認</span>
+            <span class="panel-icon">↗</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="intro-quicklinks">
+        <span class="home-chip">提案・署名</span>
+        <span class="home-chip">意見・質問</span>
+        <span class="home-chip">校内のきまり</span>
+        <span class="home-chip">生徒会情報</span>
+      </div>
+
+    </div>
+
+    <div class="home-bottom">
+      <span class="home-bottom-note">SCROLL TO EXPLORE</span>
+    </div>
+
+  </section>
+
+
+  <!-- =====================================
+       01 NEWS
+  ====================================== -->
+
+  <a href="newsroom.html" class="home-section section-news">
+
+    <div class="home-top">
+      <span class="home-index">01 / INFORMATION</span>
+      <span class="home-top-tag">NEWSROOM　✦</span>
+    </div>
+
+    <div class="home-content">
+
+      <span class="home-kicker">INFORMATION</span>
+      <h2 class="home-heading">お知らせ</h2>
+      <p class="home-description">
+        生徒会からの最新情報、活動報告、学校生活に関するお知らせを掲載しています。
+      </p>
+
+      <div class="news-layout">
+
+        <div class="news-preview">
+          <span class="home-mini-label">お知らせ一覧の表示イメージ</span>
+
+          <div class="news-item">
+            <span class="news-date">NEWS</span>
+            <span class="news-line">生徒会からのお知らせ</span>
+            <span class="news-tag">お知らせ</span>
+          </div>
+
+          <div class="news-item">
+            <span class="news-date">UPDATE</span>
+            <span class="news-line">活動に関する最新情報</span>
+            <span class="news-tag">更新</span>
+          </div>
+
+          <div class="news-item">
+            <span class="news-date">REPORT</span>
+            <span class="news-line">生徒会活動報告</span>
+            <span class="news-tag">報告</span>
+          </div>
+
+          <div class="news-feature">
+            <strong>すべてのお知らせを確認する</strong>
+            <span>→</span>
+          </div>
+        </div>
+
+        <div class="news-side">
+          <div class="news-side-card">
+            <span class="home-mini-label">INFORMATION</span>
+            <strong>最新情報</strong>
+            <p>生徒会からの情報をまとめて掲載しています。</p>
+          </div>
+
+          <div class="news-side-card">
+            <span class="home-mini-label">REPORT</span>
+            <strong>活動報告</strong>
+            <p>生徒会の取り組みや活動の記録を確認できます。</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="home-bottom">
+      <span class="home-more">さらに詳しく</span>
+      <span class="home-bottom-note">VIEW ALL NEWS</span>
+    </div>
+
+  </a>
+
+
+  <!-- =====================================
+       02 EVENTS
+  ====================================== -->
+
+  <a href="events.html" class="home-section section-events">
+
+    <div class="home-top">
+      <span class="home-index">02 / EVENTS</span>
+      <span class="home-top-tag">SCHOOL CALENDAR　▦</span>
+    </div>
+
+    <div class="home-content">
+
+      <span class="home-kicker">EVENTS</span>
+      <h2 class="home-heading">行事・イベント</h2>
+      <p class="home-description">
+        学校行事や生徒会イベントの日程、開催場所などを確認できます。
+      </p>
+
+      <div class="events-layout">
+
+        <div class="calendar-preview">
+          <div class="calendar-head">
+            <div class="calendar-month">
+              CALENDAR
+              <small>EVENT SCHEDULE</small>
+            </div>
+            <div class="calendar-icon">▦</div>
+          </div>
+
+          <div class="calendar-grid">
+            <div class="calendar-day header">日</div>
+            <div class="calendar-day header">月</div>
+            <div class="calendar-day header">火</div>
+            <div class="calendar-day header">水</div>
+            <div class="calendar-day header">木</div>
+            <div class="calendar-day header">金</div>
+            <div class="calendar-day header">土</div>
+
+            <div class="calendar-day muted">29</div>
+            <div class="calendar-day muted">30</div>
+            <div class="calendar-day">1</div>
+            <div class="calendar-day">2</div>
+            <div class="calendar-day">3</div>
+            <div class="calendar-day active">4</div>
+            <div class="calendar-day">5</div>
+
+            <div class="calendar-day">6</div>
+            <div class="calendar-day">7</div>
+            <div class="calendar-day">8</div>
+            <div class="calendar-day">9</div>
+            <div class="calendar-day">10</div>
+            <div class="calendar-day">11</div>
+            <div class="calendar-day">12</div>
+
+            <div class="calendar-day">13</div>
+            <div class="calendar-day">14</div>
+            <div class="calendar-day">15</div>
+            <div class="calendar-day">16</div>
+            <div class="calendar-day">17</div>
+            <div class="calendar-day">18</div>
+            <div class="calendar-day">19</div>
+          </div>
+        </div>
+
+        <div class="event-side">
+          <div class="event-highlight">
+            <span class="home-mini-label">SCHOOL EVENTS</span>
+            <span class="big-number">01</span>
+            <strong>行事予定</strong>
+            <p>学校行事やイベントの開催情報を確認できます。</p>
+          </div>
+
+          <div class="event-note">
+            <strong>イベント情報</strong>
+            <p>開催日時・場所・概要などを掲載しています。</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="home-bottom">
+      <span class="home-more">さらに詳しく</span>
+      <span class="home-bottom-note">VIEW EVENT CALENDAR</span>
+    </div>
+
+  </a>
+
+
+  <!-- =====================================
+       03 PROGRESS
+  ====================================== -->
+
+  <a href="progress.html" class="home-section section-progress">
+
+    <div class="home-top">
+      <span class="home-index">03 / PROGRESS</span>
+      <span class="home-top-tag">ACTIVITY TRACKER　↗</span>
+    </div>
+
+    <div class="home-content">
+
+      <span class="home-kicker">PROGRESS</span>
+      <h2 class="home-heading">活動の進捗</h2>
+      <p class="home-description">
+        生徒から寄せられた提案や課題について、現在の状況や対応の進み具合を確認できます。
+      </p>
+
+      <div class="progress-layout">
+
+        <div class="progress-preview">
+          <span class="home-mini-label">PROGRESS TRACK</span>
+
+          <div class="progress-preview-title">
+            取り組みの進行状況
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-step done"></div>
+            <div class="progress-step done"></div>
+            <div class="progress-step current"></div>
+            <div class="progress-step"></div>
+            <div class="progress-step"></div>
+            <div class="progress-step"></div>
+          </div>
+
+          <div class="progress-step-labels">
+            <span>受付</span>
+            <span>署名</span>
+            <span>検討</span>
+            <span>提出</span>
+            <span>協議</span>
+            <span>報告</span>
+          </div>
+
+          <div class="progress-status">
+            <div class="progress-status-item">
+              <small>進捗状況</small>
+              <strong>6段階</strong>
+            </div>
+            <div class="progress-status-item">
+              <small>確認できる内容</small>
+              <strong>活動記録</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-side">
+          <div class="progress-side-card">
+            <span class="home-mini-label">TRANSPARENCY</span>
+            <div class="number">01</div>
+            <strong>進捗を公開</strong>
+            <p>提案がどこまで進んでいるかを確認できます。</p>
+          </div>
+
+          <div class="progress-side-card">
+            <span class="home-mini-label">RESULT</span>
+            <div class="number">02</div>
+            <strong>結果を確認</strong>
+            <p>対応結果や今後の方針も掲載します。</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="home-bottom">
+      <span class="home-more">さらに詳しく</span>
+      <span class="home-bottom-note">VIEW PROGRESS</span>
+    </div>
+
+  </a>
+
+
+  <!-- =====================================
+       04 PETITIONS
+  ====================================== -->
+
+  <a href="petitions.html"
+     class="home-section section-petitions"
+     data-feature="petitions">
+
+    <div class="home-top">
+      <span class="home-index">04 / PETITIONS</span>
+      <span class="home-top-tag">STUDENT VOICE　✧</span>
+    </div>
+
+    <div class="home-content">
+
+      <span class="home-kicker">PETITIONS</span>
+      <h2 class="home-heading">提案・署名</h2>
+      <p class="home-description">
+        学校生活についての提案を投稿し、ほかの生徒の提案に賛同することができます。
+      </p>
+
+      <div class="petition-layout">
+
+        <div class="petition-preview">
+          <span class="home-mini-label">PETITION PREVIEW</span>
+
+          <div class="petition-title">
+            学校生活について、提案してみよう。
+          </div>
+
+          <p style="font-size:13px;line-height:1.9;color:#85808e;">
+            提案を投稿したり、ほかの生徒の提案に賛同したりできます。
+          </p>
+
+          <div class="petition-meter">
+            <span></span>
+          </div>
+
+          <div class="petition-numbers">
+            <span>賛同状況の表示イメージ</span>
+            <span>詳細は提案ページ</span>
+          </div>
+
+          <div class="petition-steps">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="petition-side">
+          <div class="petition-side-card">
+            <span class="home-mini-label">CREATE</span>
+            <strong>新しい提案を投稿</strong>
+            <p>学校生活についてのアイデアを投稿できます。</p>
+          </div>
+
+          <div class="petition-side-card">
+            <span class="home-mini-label">SUPPORT</span>
+            <strong>提案に賛同する</strong>
+            <p>賛同したい提案に署名できます。</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="home-bottom">
+      <span class="home-more">さらに詳しく</span>
+      <span class="home-bottom-note">VIEW PETITIONS</span>
+    </div>
+
+  </a>
+
+
+  <!-- =====================================
+       05 FEEDBACK
+  ====================================== -->
+
+  <a href="feedback.html"
+     class="home-section section-feedback"
+     data-feature="feedback">
+
+    <div class="home-top">
+      <span class="home-index">05 / FEEDBACK</span>
+      <span class="home-top-tag">CONTACT　✉</span>
+    </div>
+
+    <div class="home-content">
+
+      <span class="home-kicker">FEEDBACK</span>
+      <h2 class="home-heading">意見・質問</h2>
+      <p class="home-description">
+        学校生活についての意見や質問を、生徒会に送ることができます。
+      </p>
+
+      <div class="feedback-layout">
+
+        <div class="feedback-preview">
+          <span class="home-mini-label">MESSAGE FORM</span>
+
+          <div class="feedback-field">
+            件名を入力してください
+          </div>
+
+          <div class="feedback-field large">
+            意見・質問を入力してください
+          </div>
+
+          <span class="feedback-send">送信する　→</span>
+        </div>
+
+        <div class="feedback-side">
+          <div class="feedback-side-card">
+            <span class="home-mini-label">YOUR VOICE</span>
+            <strong>意見を送る</strong>
+            <p>学校生活について感じていることや改善案を送信できます。</p>
+            <div class="feedback-symbol">
+              <span>✎</span>
+              <span>✉</span>
+              <span>＋</span>
+            </div>
+          </div>
+
+          <div class="feedback-side-card">
+            <span class="home-mini-label">QUESTION</span>
+            <strong>質問する</strong>
+            <p>生徒会に聞きたいことや確認したいことを送信できます。</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="home-bottom">
+      <span class="home-more">さらに詳しく</span>
+      <span class="home-bottom-note">SEND FEEDBACK</span>
+    </div>
+
+  </a>
+
+
+  <!-- =====================================
+       06 SCHOOL RULES
+  ====================================== -->
+
+  <a href="school-rules.html" class="home-section section-rules">
+
+    <div class="home-top">
+      <span class="home-index">06 / SCHOOL RULES</span>
+      <span class="home-top-tag">REGULATIONS　▤</span>
+    </div>
+
+    <div class="home-content">
+
+      <span class="home-kicker">SCHOOL RULES</span>
+      <h2 class="home-heading">校内のきまり</h2>
+      <p class="home-description">
+        教職員の承認を経た校内規定や学校生活に関するルールを確認できます。
+      </p>
+
+      <div class="rules-layout">
+
+        <div class="rules-preview">
+          <span class="home-mini-label">RULES LIST PREVIEW</span>
+
+          <div class="rule-row">
+            <span>校内生活に関する規定</span>
+            <span class="rule-status">承認済み</span>
+          </div>
+
+          <div class="rule-row">
+            <span>服装・身だしなみ</span>
+            <span class="rule-status">承認済み</span>
+          </div>
+
+          <div class="rule-row">
+            <span>持ち物・情報機器</span>
+            <span class="rule-status">承認済み</span>
+          </div>
+
+          <div class="rule-row">
+            <span>その他の校内規定</span>
+            <span class="rule-status">一覧を見る</span>
+          </div>
+        </div>
+
+        <div class="rules-side">
+          <div class="rules-side-card">
+            <span class="home-mini-label">RULES</span>
+            <strong>規定を確認</strong>
+            <p>学校生活に関するルールを一覧で確認できます。</p>
+          </div>
+
+          <div class="rules-side-card">
+            <span class="home-mini-label">APPROVAL</span>
+            <strong>承認された内容を掲載</strong>
+            <p>教職員の承認を経た規定を公開しています。</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="home-bottom">
+      <span class="home-more">さらに詳しく</span>
+      <span class="home-bottom-note">VIEW SCHOOL RULES</span>
+    </div>
+
+  </a>
+
+
+  <!-- =====================================
+       EXTRA NAVIGATION
+  ====================================== -->
+
+  <section class="home-footer-nav">
+
+    <h2 class="footer-nav-title">Countil の各ページ</h2>
+
+    <div class="footer-nav-grid">
+
+      <a href="newsroom.html" class="footer-nav-item">
+        <small>01 / INFORMATION</small>
+        <strong>お知らせ　→</strong>
+      </a>
+
+      <a href="events.html" class="footer-nav-item">
+        <small>02 / EVENTS</small>
+        <strong>行事・イベント　→</strong>
+      </a>
+
+      <a href="progress.html" class="footer-nav-item">
+        <small>03 / PROGRESS</small>
+        <strong>活動の進捗　→</strong>
+      </a>
+
+      <a href="petitions.html" class="footer-nav-item" data-feature="petitions">
+        <small>04 / PETITIONS</small>
+        <strong>提案・署名　→</strong>
+      </a>
+
+      <a href="feedback.html" class="footer-nav-item" data-feature="feedback">
+        <small>05 / FEEDBACK</small>
+        <strong>意見・質問　→</strong>
+      </a>
+
+      <a href="school-rules.html" class="footer-nav-item">
+        <small>06 / SCHOOL RULES</small>
+        <strong>校内のきまり　→</strong>
+      </a>
+
+      <a href="login.html" class="footer-nav-item">
+        <small>ACCOUNT</small>
+        <strong>ログイン　→</strong>
+      </a>
+
+      <a href="admin/index.html" class="footer-nav-item">
+        <small>ADMINISTRATION</small>
+        <strong>管理画面　→</strong>
+      </a>
+
+    </div>
+
+    <div class="footer-nav-copy">
+      長崎市立橘中学校 生徒会公式プラットフォーム<br>
+      Countil
+    </div>
+
+  </section>
+
+</main>
+
+<footer id="site-footer"></footer>
+
+<script type="module">
+  import { initCommonLayout } from './js/common.js';
+
+  await initCommonLayout('index.html');
+</script>
+
+</body>
+</html>
