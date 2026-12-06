@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>新規登録 | Council</title>
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="council-login" data-page="register">
+  <header class="login-header">
+    <a href="index.html" class="brand"><span>橘中学校</span><span class="brand-sub">生徒会</span></a>
+    <a href="login.html" class="login-back">ログインへ戻る</a>
+  </header>
+
+  <main class="login-main">
+    <section class="login-card">
+      <span class="eyebrow">COUNCIL ACCOUNT</span>
+      <h1>新規登録</h1>
+      <p class="page-lead">Councilを利用するためのアカウントを作成します。</p>
+
+      <form id="register-form" novalidate>
+        <div class="field">
+          <label class="field-label" for="display-name">名前</label>
+          <input class="field-control" id="display-name" name="displayName" type="text" autocomplete="name" maxlength="30" placeholder="例：山田 太郎" required>
+        </div>
+        <div class="field">
+          <label class="field-label" for="email">学校のメールアドレス</label>
+          <input class="field-control" id="email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="xxxxx@g.nagasaki-city.ed.jp" required>
+        </div>
+        <div class="field">
+          <label class="field-label" for="password">Council用パスワード</label>
+          <input class="field-control" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          <small class="register-field-note">8文字以上。学校Googleアカウントのパスワードとは別のものを設定してください。</small>
+        </div>
+        <div class="field">
+          <label class="field-label" for="password-confirm">パスワード（確認）</label>
+          <input class="field-control" id="password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="8" required>
+        </div>
+        <button class="btn btn-primary login-submit" type="submit">アカウントを作成</button>
+      </form>
+
+      <p id="register-message" class="inline-notice" role="status" hidden></p>
+      <div class="register-policy">
+        <strong>登録後について</strong>
+        <p>登録したアカウントは、最初は「承認待ち」になります。先生または管理者が確認して有効化するとログインできます。</p>
+        <p>登録時に確認メールは送信しません。入力するのは学校のメールアドレスと、Council専用のパスワードです。学校Googleアカウントのパスワードは入力しないでください。</p>
+      </div>
+      <p class="login-note">すでにアカウントをお持ちですか？ <a href="login.html">ログイン</a></p>
+    </section>
+  </main>
+
+  <footer class="login-footer">橘中学校 生徒会公式プラットフォーム</footer>
+
+  <script type="module">
+    import { auth, authPersistence, db } from './js/firebase.js';
+    import { createUserWithEmailAndPassword, deleteUser, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+    import { doc, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+
+    const form = document.getElementById('register-form');
+    const message = document.getElementById('register-message');
+    const button = form.querySelector('button[type="submit"]');
+    const SCHOOL_DOMAIN = '@g.nagasaki-city.ed.jp';
+    let completed = false;
+
+    function show(text, kind = 'warning') {
+      message.hidden = false;
+      message.textContent = text;
+      message.className = `inline-notice ${kind === 'success' ? 'is-success' : 'is-warning'}`;
+    }
+
+    function authError(error) {
+      const messages = {
+        'auth/email-already-in-use': 'このメールアドレスは既に登録されています。ログインをお試しください。',
+        'auth/invalid-email': 'メールアドレスの形式をご確認ください。',
+        'auth/weak-password': 'パスワードは8文字以上で設定してください。',
+        'auth/operation-not-allowed': '現在、新規登録を受け付けていません。管理者へお問い合わせください。',
+        'auth/network-request-failed': '通信に失敗しました。ネットワークをご確認ください。',
+        'auth/too-many-requests': '試行回数が多いため、一時的に制限されています。時間をおいてください。'
+      };
+      return messages[error.code] || '登録できませんでした。入力内容と通信状態をご確認ください。';
+    }
+
+    await authPersistence;
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (completed) return;
+
+      const displayName = document.getElementById('display-name').value.trim();
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      const passwordConfirm = document.getElementById('password-confirm').value;
+
+      if (!displayName || displayName.length > 30) {
+        show('名前は1〜30文字で入力してください。');
+        return;
+      }
+      if (!email.endsWith(SCHOOL_DOMAIN)) {
+        show(`学校のメールアドレス（${SCHOOL_DOMAIN}）を入力してください。`);
+        return;
+      }
+      if (password.length < 8) {
+        show('パスワードは8文字以上で設定してください。');
+        return;
+      }
+      if (password !== passwordConfirm) {
+        show('確認用パスワードが一致しません。');
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = 'アカウントを作成しています…';
+      message.hidden = true;
+      let createdUser = null;
+
+      try {
+        const credential = await createUserWithEmailAndPassword(auth, email, password);
+        createdUser = credential.user;
+
+        await setDoc(doc(db, 'users', createdUser.uid), {
+          uid: createdUser.uid,
+          email: createdUser.email,
+          displayName,
+          role: 'student',
+          active: false,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+
+        await signOut(auth);
+        completed = true;
+        form.reset();
+        form.querySelectorAll('input').forEach(input => input.disabled = true);
+        show('仮登録が完了しました。先生または管理者の承認後、ログインできるようになります。', 'success');
+        button.textContent = '仮登録完了';
+      } catch (error) {
+        console.error('Council account registration failed:', error);
+        if (createdUser) {
+          try {
+            await deleteUser(createdUser);
+          } catch (rollbackError) {
+            console.error('Auth account cleanup failed:', rollbackError);
+            try { await signOut(auth); } catch (_) {}
+            show('プロフィール保存に失敗しました。アカウント状態の確認が必要です。先生または管理者へこの画面を見せてください。');
+            button.disabled = false;
+            button.textContent = 'もう一度試す';
+            return;
+          }
+        }
+        show(authError(error));
+        button.disabled = false;
+        button.textContent = 'アカウントを作成';
+      }
+    });
+  </script>
+</body>
+</html>
