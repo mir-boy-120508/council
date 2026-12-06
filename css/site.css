@@ -592,3 +592,160 @@ body.theme-dark .btn-primary { background: #2997ff; color: #000000; }
   .stage-track { grid-template-columns: repeat(2, 1fr); gap: 20px 14px; }
 }
 [hidden] { display: none !important; }
+
+
+/* =====================================================================
+   COUNCIL PAGE SYSTEM — home palette applied consistently across pages
+   ===================================================================== */
+:root {
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --accent-tint: #e5edfa;
+  --bg-subtle: #f5f5f7;
+  --hairline: rgba(29, 29, 31, .09);
+  --page-tint: #f5f5f7;
+  --page-accent: #0071e3;
+}
+body[data-page="newsroom"] { --page-tint: #e9f0fa; --page-accent: #0071e3; }
+body[data-page="events"] { --page-tint: #f4eee5; --page-accent: #a75b29; }
+body[data-page="progress"] { --page-tint: #e9f1eb; --page-accent: #4c9a68; }
+body[data-page="petitions"] { --page-tint: #f1edf8; --page-accent: #9476c4; }
+body[data-page="feedback"] { --page-tint: #e8f0f3; --page-accent: #347b91; }
+body[data-page="school-rules"] { --page-tint: #f1f0ec; --page-accent: #548565; }
+body[data-page="privacy"] { --page-tint: #f1f0ec; --page-accent: #7b8068; }
+body[data-page="error"], body[data-page="not-found"] { --page-tint: #e9f0fa; --page-accent: #4778b8; }
+body[data-page="login"] { --page-tint: #e5edfa; --page-accent: #0071e3; }
+
+.site-header { border-bottom-color: rgba(29,29,31,.08); }
+.page-header {
+  position: relative;
+  overflow: hidden;
+  background: var(--page-tint);
+  border: 0;
+  border-radius: 24px;
+  margin: 18px 0 30px;
+  padding: clamp(30px, 5vw, 54px) clamp(24px, 5vw, 56px);
+}
+.page-header::after {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  right: -80px;
+  top: -95px;
+  background: rgba(255,255,255,.42);
+  pointer-events: none;
+}
+.page-header .eyebrow { color: var(--page-accent); letter-spacing: .045em; }
+.page-header h1 {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(2rem, 4.8vw, 3.5rem);
+  letter-spacing: -.045em;
+}
+.page-header .page-lead { position: relative; z-index: 1; max-width: 70ch; }
+.breadcrumb { padding-top: 20px; }
+.band-tight { padding: 8px 0 76px; }
+.section-head { margin-bottom: 22px; }
+.section-head h2 { font-size: clamp(1.25rem, 2vw, 1.6rem); letter-spacing: -.025em; }
+
+.editorial-list { display: grid; gap: 12px; border: 0; }
+.editorial-row {
+  display: grid;
+  grid-template-columns: minmax(118px, .35fr) minmax(0, 1.5fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 23px 25px;
+  border: 1px solid rgba(29,29,31,.06);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 22px rgba(29,29,31,.035);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.editorial-row:hover { transform: translateY(-2px); box-shadow: 0 9px 26px rgba(29,29,31,.07); }
+.editorial-row:last-child { border-bottom: 1px solid rgba(29,29,31,.06); }
+.editorial-meta { display: flex; flex-direction: column; gap: 5px; }
+.editorial-title { letter-spacing: -.02em; }
+.editorial-arrow { color: var(--page-accent); }
+.empty-notice {
+  padding: 34px clamp(22px,4vw,38px);
+  border: 0;
+  border-radius: 18px;
+  background: var(--page-tint);
+}
+.progress-item, .event-feature {
+  position: relative;
+  padding: clamp(24px, 4vw, 36px);
+  margin: 0 0 14px;
+  border: 1px solid rgba(29,29,31,.06);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 22px rgba(29,29,31,.035);
+}
+.progress-item:first-child, .event-feature:first-child { border-top: 1px solid rgba(29,29,31,.06); }
+.progress-item h2, .progress-item h3, .event-feature h3 { letter-spacing: -.025em; }
+.progress-note { background: var(--page-tint); border: 0; border-radius: 12px; }
+.form-section {
+  border: 1px solid rgba(29,29,31,.06);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 22px rgba(29,29,31,.035);
+}
+.field-control, .minimal-input {
+  border-radius: 10px;
+  border-color: rgba(29,29,31,.15);
+  background: #fff;
+}
+.field-control:focus, .minimal-input:focus { border-color: var(--page-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--page-accent) 13%, transparent); }
+.btn { border-radius: 999px; min-height: 44px; padding-inline: 22px; }
+.btn-primary { background: var(--page-accent); }
+.btn-primary:hover { background: color-mix(in srgb, var(--page-accent) 88%, #000); }
+.inline-notice { border-radius: 12px; }
+.next-links {
+  margin-top: 46px;
+  padding: 24px 26px;
+  border-radius: 16px;
+  background: var(--page-tint);
+  border: 0;
+}
+.next-links-label { color: var(--page-accent); }
+.status-inline { gap: 8px; }
+.meter-track { height: 9px; border-radius: 999px; overflow: hidden; }
+.meter-fill { border-radius: inherit; }
+.stage-step { border-radius: 11px; }
+.article-modal-title { font-size: 1.6rem; line-height: 1.35; margin: 0 0 20px; }
+.article-modal-body { font-size: 1rem; line-height: 1.95; color: var(--text-primary); }
+.article-modal-author { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--hairline); font-size: .8125rem; color: var(--text-secondary); }
+.event-extra { margin: 14px 0 0; color: var(--text-secondary); font-size: .9rem; }
+.inline-link { color: var(--page-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.rule-summary { margin-bottom: 18px; }
+.petition-actions { margin-top: 20px; }
+.petition-closed { color: var(--text-secondary); font-size: .9rem; }
+
+.status-page { padding-bottom: 72px; }
+.status-card {
+  margin: 20px 0 64px;
+  padding: clamp(32px, 6vw, 64px);
+  border-radius: 26px;
+  background: var(--page-tint);
+  text-align: center;
+}
+.status-symbol {
+  display: inline-grid; place-items: center; width: 54px; height: 54px;
+  border-radius: 18px; background: rgba(255,255,255,.82); color: var(--page-accent);
+  font-size: 1.6rem; font-weight: 700; margin-bottom: 22px;
+}
+.status-card .eyebrow { color: var(--page-accent); }
+.status-card h1 { margin: 8px auto 12px; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -.04em; }
+.status-card .page-lead { margin: 0 auto; }
+.status-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+.not-found-code { display: block; font-size: clamp(5rem, 18vw, 10rem); line-height: 1; font-weight: 700; letter-spacing: -.08em; color: var(--page-accent); opacity: .82; }
+
+@media (max-width: 760px) {
+  .page-header { border-radius: 18px; margin-top: 14px; }
+  .editorial-row { grid-template-columns: 1fr; gap: 10px; padding: 20px; }
+  .editorial-meta { flex-direction: row; flex-wrap: wrap; }
+  .editorial-arrow { justify-self: start; }
+  .status-card { border-radius: 20px; }
+}

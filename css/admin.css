@@ -83,8 +83,29 @@
 }
 
 /* Login page */
-.countil-login{background:var(--bg-subtle);min-height:100vh}.login-header{height:64px;padding:0 clamp(20px,4vw,48px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--hairline)}.login-back{font-size:.875rem;color:var(--text-secondary)}.login-main{display:grid;place-items:center;padding:48px 20px;min-height:calc(100vh - 120px)}.login-card{width:min(100%,460px);background:#fff;padding:clamp(24px,5vw,44px);border:1px solid var(--hairline);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.04)}.login-card h1{margin:8px 0 6px;font-size:2rem}.login-card .page-lead{margin:0 0 28px}.login-submit{width:100%;margin-top:8px}.login-note{font-size:.8125rem;color:var(--text-secondary);margin:22px 0 0}.login-footer{text-align:center;padding:24px;color:var(--text-tertiary);font-size:.75rem}
+.council-login{background:var(--bg-subtle);min-height:100vh}.login-header{height:64px;padding:0 clamp(20px,4vw,48px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--hairline)}.login-back{font-size:.875rem;color:var(--text-secondary)}.login-main{display:grid;place-items:center;padding:48px 20px;min-height:calc(100vh - 120px)}.login-card{width:min(100%,460px);background:#fff;padding:clamp(24px,5vw,44px);border:1px solid var(--hairline);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.04)}.login-card h1{margin:8px 0 6px;font-size:2rem}.login-card .page-lead{margin:0 0 28px}.login-submit{width:100%;margin-top:8px}.login-note{font-size:.8125rem;color:var(--text-secondary);margin:22px 0 0}.login-footer{text-align:center;padding:24px;color:var(--text-tertiary);font-size:.75rem}
 
 /* Shared management sub-pages */
 .admin-header{position:sticky;top:0;z-index:90;background:#fff;border-bottom:1px solid var(--hairline)}.admin-header-inner{max-width:var(--wide-w);margin:auto;padding:0 clamp(20px,4vw,48px);min-height:60px;display:flex;align-items:center;gap:24px}.admin-header-label{font-size:.8rem;color:var(--text-secondary);flex:1}.management-main{padding-bottom:72px}.management-main .page-header{padding-top:38px}.management-nav{display:flex;flex-wrap:wrap;gap:8px 20px;padding:16px 0 28px;border-bottom:1px solid var(--hairline);margin-bottom:28px}.management-nav a{font-size:.875rem;color:var(--text-secondary)}.management-nav a:hover{color:var(--text-primary)}.management-form{max-width:660px;display:grid;gap:16px}.feature-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0;border-bottom:1px solid var(--hairline)}.feature-row p{margin:4px 0 0;color:var(--text-secondary);font-size:.875rem}.test-results{display:grid;gap:8px;margin-top:20px}.test-result{padding:12px 14px;border:1px solid var(--hairline);border-radius:10px;font-size:.875rem}.test-result.pass{border-color:#b6d9c0;background:#f4fbf6}.test-result.fail{border-color:#e4c2b9;background:#fff7f5}.management-user{font-size:.875rem;color:var(--text-secondary)}@media(max-width:600px){.admin-header-inner{gap:10px}.admin-header-label{display:none}.management-nav{gap:10px 14px}.feature-row{align-items:flex-start;flex-direction:column}}
 \n.admin-logout{border:0;background:transparent;cursor:pointer;font:inherit;color:var(--text-secondary);padding:8px 0}.admin-logout:hover{color:var(--text-primary)}\n
+
+/* Council administration — consistent, quiet pastel surfaces */
+.admin-header { background: rgba(255,255,255,.9); backdrop-filter: saturate(180%) blur(18px); }
+.admin-subnav { background: #e9f0fa; border: 0; }
+.admin-tab-btn.active::after { background: #4778b8; }
+.admin-panel { padding-top: 32px; }
+.admin-bar { padding: 19px 22px; border-radius: 16px; background: #e9f0fa; }
+.admin-drawer .form-section { background: #f5f5f7; }
+.admin-table-wrap { border: 1px solid rgba(29,29,31,.07); border-radius: 16px; background: #fff; box-shadow: 0 5px 22px rgba(29,29,31,.035); }
+.admin-table th { background: #f5f5f7; }
+.admin-table tbody tr:hover { background: #f8faff; }
+.admin-header-label { color: #4778b8; font-weight: 600; }
+.login-card { border: 0; border-radius: 24px; box-shadow: 0 12px 36px rgba(29,29,31,.06); }
+.login-header { background: rgba(255,255,255,.85); }
+.management-main .page-header { background: #e9f0fa; border-radius: 22px; padding: 36px clamp(24px,5vw,48px); margin-top: 20px; }
+.management-main .page-header .eyebrow { color: #4778b8; }
+.management-nav { border: 0; background: #f5f5f7; padding: 14px 18px; border-radius: 14px; }
+.management-nav a { padding: 5px 8px; border-radius: 999px; }
+.management-nav a:hover { background: #e5edfa; }
+.management-form { margin-bottom: 40px; }
+@media(max-width:600px) { .admin-header-inner { flex-wrap: wrap; padding-block: 10px; } .admin-subnav-inner { gap: 4px 16px; } }
