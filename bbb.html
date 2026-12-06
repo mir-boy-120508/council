@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>長崎市立橘中学校 生徒会｜Council</title>
+  <meta name="description" content="長崎市立橘中学校の生徒会公式プラットフォーム。お知らせ、行事、活動の進捗、提案・署名などを掲載しています。">
+
+  <meta property="og:title" content="長崎市立橘中学校 生徒会｜Council">
+  <meta property="og:description" content="長崎市立橘中学校 生徒会公式プラットフォーム">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+
+  <link rel="stylesheet" href="css/site.css">
+
+  <style>
+    /* =========================================
+       COUNCIL — REVISED TOP PAGE DESIGN
+    ========================================= */
+
+    :root {
+      --c-blue: #1769e0;
+      --c-purple: #7654d6;
+      --c-orange: #f08b42;
+      --c-green: #3d9b70;
+      --c-pink: #e66e9b;
+      --c-cyan: #43a9c8;
+      --c-ink: #17181c;
+      --c-muted: #777b85;
+      --c-line: rgba(20, 25, 40, .12);
+      --c-shadow: 0 20px 50px rgba(30, 40, 70, .1);
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+
+    body {
+      background: #f4f5f8;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .home-main {
+      width: 100%;
+      overflow: hidden;
+      color: var(--c-ink);
+    }
+
+    .home-main *,
+    .home-main *::before,
+    .home-main *::after {
+      box-sizing: border-box;
+    }
+
+    .home-section {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 90svh;
+      padding: 60px clamp(24px, 7vw, 110px) 40px;
+      overflow: hidden;
+      isolation: isolate;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .home-section:focus-visible {
+      outline: 4px solid var(--c-blue);
+      outline-offset: -6px;
+    }
+
+    .home-content {
+      width: 100%;
+      max-width: 1100px;
+      margin: auto;
+      padding: 40px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .home-heading {
+      margin: 0 0 16px 0;
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.2;
+      font-weight: 750;
+      letter-spacing: -.03em;
+    }
+
+    .home-description {
+      max-width: 650px;
+      margin: 0 0 35px 0;
+      font-size: clamp(15px, 1.6vw, 18px);
+      line-height: 1.8;
+      color: rgba(20, 25, 40, 0.7);
+    }
+
+    /* Cards Grid */
+    .home-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .home-card {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--c-shadow);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .home-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 25px 60px rgba(30, 40, 70, 0.15);
+    }
+
+    .home-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+    }
+
+    .home-card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.7;
+      color: rgba(20, 25, 40, 0.65);
+    }
+
+    .home-bottom {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .home-more {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 180px;
+      min-height: 48px;
+      padding: 0 28px;
+      border-radius: 999px;
+      background: var(--c-ink);
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .home-section:hover .home-more {
+      transform: translateY(-2px);
+      background: #000;
+    }
+
+    /* =========================================
+       SECTION BACKGROUNDS & STYLES
+    ========================================= */
+
+    /* Top / Intro Section */
+    .home-intro {
+      min-height: 85svh;
+      background:
+        radial-gradient(circle at 85% 15%, #dce7ff 0, transparent 35%),
+        radial-gradient(circle at 15% 85%, #f5e1ef 0, transparent 35%),
+        linear-gradient(135deg, #f7f8fc, #e9edf6);
+    }
+
+    .intro-title {
+      margin: 0 0 20px 0;
+      font-size: clamp(40px, 7vw, 75px);
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -.04em;
+    }
+
+    .intro-lead {
+      max-width: 650px;
+      margin: 0 0 40px 0;
+      font-size: clamp(16px, 1.8vw, 19px);
+      line-height: 1.9;
+      color: rgba(20, 25, 40, 0.75);
+    }
+
+    .intro-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .intro-card {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--c-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .intro-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 20px;
+      font-weight: 750;
+    }
+
+    .intro-card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.7;
+      color: rgba(20, 25, 40, 0.65);
+    }
+
+    /* 1. お知らせ */
+    .section-news {
+      background: linear-gradient(135deg, #e8f0ff, #dce7f7);
+    }
+
+    /* 2. 行事・イベント */
+    .section-events {
+      background: linear-gradient(135deg, #fff1e4, #f5e5d9);
+    }
+
+    /* 3. 活動の進捗 */
+    .section-progress {
+      background: linear-gradient(135deg, #e6f5eb, #d7eadf);
+    }
+
+    /* 4. 提案・署名 */
+    .section-petitions {
+      background: linear-gradient(135deg, #f1eaff, #e5ddf5);
+    }
+
+    /* 5. 意見・質問 */
+    .section-feedback {
+      background: linear-gradient(135deg, #e7f4f7, #d9e9ee);
+    }
+
+    /* 6. 校内のきまり */
+    .section-rules {
+      background: linear-gradient(135deg, #f3f2ed, #e8e7df);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .home-section {
+        min-height: auto;
+        padding: 50px 20px 30px;
+      }
+      .home-content {
+        padding: 20px 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .home-card,
+      .home-more {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header id="site-header"></header>
+
+<main class="home-main">
+
+  <!-- =====================================
+       INTRO SECTION
+  ====================================== -->
+  <section class="home-section home-intro">
+    <div class="home-content">
+      <h1 class="intro-title">学校生活の情報を、ここから。</h1>
+      <p class="intro-lead">
+        生徒会からのお知らせや学校行事の予定、取り組みの進み具合などを掲載しています。提案や意見を届けることもできます。生徒だけでなく保護者の方も自然に情報を確認できるプラットフォームです。
+      </p>
+
+      <div class="intro-cards">
+        <div class="intro-card">
+          <h3>学校からのお知らせ</h3>
+          <p>生徒会からの連絡や活動の報告など、最新情報をお届けします。</p>
+        </div>
+        <div class="intro-card">
+          <h3>行事・活動の情報</h3>
+          <p>学校行事や生徒会イベントの日程や詳細を確認できます。</p>
+        </div>
+        <div class="intro-card">
+          <h3>生徒の声を届ける</h3>
+          <p>学校生活への提案や意見、質問を送信・共有できます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================
+       01 お知らせ
+  ====================================== -->
+  <a href="newsroom.html" class="home-section section-news">
+    <div class="home-content">
+      <h2 class="home-heading">お知らせ</h2>
+      <p class="home-description">
+        生徒会からの連絡や活動報告、学校生活に関する情報を掲載しています。
+      </p>
+
+      <div class="home-cards-grid">
+        <div class="home-card">
+          <h3>生徒会からの連絡</h3>
+          <p>全校生徒に向けた重要なお知らせや連絡事項を確認できます。</p>
+        </div>
+        <div class="home-card">
+          <h3>活動の報告</h3>
+          <p>生徒会が行った取り組みや活動の成果を詳しく報告します。</p>
+        </div>
+      </div>
+    </div>
+    <div class="home-bottom">
+      <span class="home-more">さらに詳しく</span>
+    </div>
+  </a>
+
+  <!-- =====================================
+       02 行事・イベント
+  ====================================== -->
+  <a href="events.html" class="home-section section-events">
+    <div class="home-content">
+      <h2 class="home-heading">行事・イベント</h2>
+      <p class="home-description">
+        学校行事や生徒会が企画するイベントの開催日時や場所、内容を紹介します。
+      </p>
+
+      <div class="home-cards-grid">
+        <div class="home-card">
+          <h3>行事の日程</h3>
+          <p>年間および月間の学校行事スケジュールを確認できます。</p>
+        </div>
+        <div class="home-card">
+          <h3>開催内容</h3>
+          <p>イベントの目的や詳細なタイムテーブル、企画内容を掲載しています。</p>
+        </div>
+      </div>
+    </div>
+    <div class="home-bottom">
+      <span class="home-more">さらに詳しく</span>
+    </div>
+  </a>
+
+  <!-- =====================================
+       03 活動の進捗
+  ====================================== -->
+  <a href="progress.html" class="home-section section-progress">
+    <div class="home-content">
+      <h2 class="home-heading">活動の進捗</h2>
+      <p class="home-description">
+        生徒から寄せられた提案や要望に対する生徒会の取り組み状況や対応結果を確認できます。
+      </p>
+
+      <div class="home-cards-grid">
+        <div class="home-card">
+          <h3>取り組みの状況</h3>
+          <p>提案が現在どのような段階にあるのか、進捗状況を公開しています。</p>
+        </div>
+        <div class="home-card">
+          <h3>対応結果・今後の方針</h3>
+          <p>協議の結果や、今後の具体的な対応方針についてお知らせします。</p>
+        </div>
+      </div>
+    </div>
+    <div class="home-bottom">
+      <span class="home-more">さらに詳しく</span>
+    </div>
+  </a>
+
+  <!-- =====================================
+       04 提案・署名
+  ====================================== -->
+  <a href="petitions.html" class="home-section section-petitions" data-feature="petitions">
+    <div class="home-content">
+      <h2 class="home-heading">提案・署名</h2>
+      <p class="home-description">
+        学校生活をより良くするためのアイデアを提案したり、ほかの生徒の提案に賛同することができます。
+      </p>
+
+      <div class="home-cards-grid">
+        <div class="home-card">
+          <h3>新しい提案を投稿</h3>
+          <p>学校生活の改善や新しい活動についてのアイデアを投稿できます。</p>
+        </div>
+        <div class="home-card">
+          <h3>提案に賛同する</h3>
+          <p>ほかの生徒からの提案を確認し、賛同の署名を送ることができます。</p>
+        </div>
+      </div>
+    </div>
+    <div class="home-bottom">
+      <span class="home-more">さらに詳しく</span>
+    </div>
+  </a>
+
+  <!-- =====================================
+       05 意見・質問
+  ====================================== -->
+  <a href="feedback.html" class="home-section section-feedback" data-feature="feedback">
+    <div class="home-content">
+      <h2 class="home-heading">意見・質問</h2>
+      <p class="home-description">
+        学校生活についての意見や改善してほしいこと、生徒会への質問を送ることができます。
+      </p>
+
+      <div class="home-cards-grid">
+        <div class="home-card">
+          <h3>意見・アイデア</h3>
+          <p>学校生活で感じたことや、より良くするための意見を送信できます。</p>
+        </div>
+        <div class="home-card">
+          <h3>生徒会への質問</h3>
+          <p>生徒会活動や学校生活に関して気になっていることを質問できます。</p>
+        </div>
+      </div>
+    </div>
+    <div class="home-bottom">
+      <span class="home-more">さらに詳しく</span>
+    </div>
+  </a>
+
+  <!-- =====================================
+       06 校内のきまり
+  ====================================== -->
+  <a href="school-rules.html" class="home-section section-rules">
+    <div class="home-content">
+      <h2 class="home-heading">校内のきまり</h2>
+      <p class="home-description">
+        教職員の承認を経た校内規定や、学校生活に関するルールを確認できます。
+      </p>
+
+      <div class="home-cards-grid">
+        <div class="home-card">
+          <h3>校内規定の確認</h3>
+          <p>学校生活を送るうえでのルールや規定を一覧で確認できます。</p>
+        </div>
+        <div class="home-card">
+          <h3>承認された内容を掲載</h3>
+          <p>正式に承認され、更新された最新のきまり事項を掲載しています。</p>
+        </div>
+      </div>
+    </div>
+    <div class="home-bottom">
+      <span class="home-more">さらに詳しく</span>
+    </div>
+  </a>
+
+</main>
+
+<footer id="site-footer"></footer>
+
+<script type="module">
+  import { initCommonLayout } from './js/common.js';
+  await initCommonLayout('index.html');
+</script>
+
+</body>
+</html>
