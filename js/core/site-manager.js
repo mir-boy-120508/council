@@ -1,32 +1,30 @@
-import { store } from '../store.js';
 import { getCurrentUser, isStaffRole } from '../auth.js';
-import { checkRouteAllowed } from './site-control.js';
+import { getSiteSettings, checkRouteAllowed } from './site-control.js';
+import { evaluateAccessPolicy } from '../access-control.js';
 
-const EXEMPT = ['login.html','privacy.html','error.html','admin.html','admin/index.html'];
+const EXEMPT = new Set(['login.html', 'privacy.html', 'error.html', '404.html']);
+
 export function enforceSitePolicy() {
-  const pathname = location.pathname.replace(/^\//,'');
+  const pathname = location.pathname.split('/').filter(Boolean).join('/') || 'index.html';
   if (pathname.startsWith('admin/')) {
     const user = getCurrentUser();
     if (!user || !isStaffRole(user.role)) {
       location.replace('../login.html?return=admin');
       return false;
     }
-    const feature = checkRouteAllowed(pathname);
-    if (!feature.allowed) {
-      location.replace('../../error.html?reason=feature');
-      return false;
-    }
     return true;
   }
-  const route = checkRouteAllowed(pathname || 'index.html');
-  if (!route.allowed) {
-    location.replace(`error.html?reason=feature&message=${encodeURIComponent(route.reason)}`);
+  if (EXEMPT.has(pathname)) return true;
+
+  const feature = checkRouteAllowed(pathname);
+  if (!feature.allowed) {
+    location.replace(`error.html?reason=feature&message=${encodeURIComponent(feature.reason)}`);
     return false;
   }
-  if (EXEMPT.includes(pathname)) return true;
-  const policy = store.checkAccessSchedule();
+
   const user = getCurrentUser();
-  if (!policy.allowed && !(user && isStaffRole(user.role))) {
+  const policy = evaluateAccessPolicy(getSiteSettings().access, user?.role || 'guest');
+  if (!policy.allowed) {
     location.replace(`error.html?reason=schedule&message=${encodeURIComponent(policy.reason)}`);
     return false;
   }
