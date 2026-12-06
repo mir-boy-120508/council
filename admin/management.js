@@ -1,16 +1,249 @@
 import { auth, authPersistence, db } from '../js/firebase.js';
 import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import { doc, getDoc, getDocs, collection, setDoc, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-const page=document.body.dataset.managementPage || location.pathname.split('/')[2];
-const guard=document.getElementById('management-guard'),app=document.getElementById('management-app');
-document.getElementById('management-logout')?.addEventListener('click',async()=>{await signOut(auth);location.replace('../../login.html');});
-const $=s=>document.querySelector(s); const roles={student:'一般生徒',officer:'生徒会役員',teacher:'教職員',admin:'管理者'};
-function msg(text,tone='warning'){guard.hidden=false;guard.className='inline-notice '+(tone==='success'?'is-success':'is-warning');guard.textContent=text;}
-function escapeHTML(v=''){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function audit(action,target){try{await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js').then(({addDoc})=>addDoc(collection(db,'auditLogs'),{actorUid:auth.currentUser.uid,actorEmail:auth.currentUser.email||'',action,targetType:target,targetId:'-',createdAt:serverTimestamp()}));}catch(e){console.warn('監査ログ:',e);}}
+import {
+  collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc,
+  serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+
+const page = document.body.dataset.managementPage || location.pathname.split('/')[2];
+const guard = document.getElementById('management-guard');
+const app = document.getElementById('management-app');
+const $ = selector => document.querySelector(selector);
+const ROLE_LABELS = { student: '一般生徒', officer: '生徒会役員', teacher: '教職員', admin: '管理者' };
+
+function showMessage(text, tone = 'warning') {
+  guard.hidden = false;
+  guard.className = `inline-notice ${tone === 'success' ? 'is-success' : 'is-warning'}`;
+  guard.textContent = text;
+}
+
+function escapeHTML(value = '') {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+}
+
+async function writeAudit(action, targetType, targetId = '-') {
+  if (!auth.currentUser) return;
+  try {
+    await addDoc(collection(db, 'auditLogs'), {
+      actorUid: auth.currentUser.uid,
+      actorEmail: auth.currentUser.email || '',
+      action,
+      targetType,
+      targetId: String(targetId || '-'),
+      details: '',
+      timestamp: serverTimestamp()
+    });
+  } catch (error) {
+    console.warn('監査ログの記録に失敗しました。', error);
+  }
+}
+
+function minutesFromTime(value, fallback) {
+  const [hour, minute] = String(value || fallback).split(':').map(Number);
+  if (!Number.isInteger(hour) || !Number.isInteger(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+    const [fallbackHour, fallbackMinute] = fallback.split(':').map(Number);
+    return fallbackHour * 60 + fallbackMinute;
+  }
+  return hour * 60 + minute;
+}
+
+async function requireProfile(user) {
+  const snap = await getDoc(doc(db, 'users', user.uid));
+  if (!snap.exists() || snap.data().active !== true) {
+    await signOut(auth);
+    location.replace('../../login.html');
+    return null;
+  }
+  const profile = snap.data();
+  if (!['admin', 'teacher', 'officer'].includes(profile.role)) {
+    location.replace('../../index.html');
+    return null;
+  }
+  if (['access', 'features', 'roles'].includes(page) && !['admin', 'teacher'].includes(profile.role)) {
+    showMessage('このページは教職員・管理者のみ利用できます。');
+    return null;
+  }
+  if (page === 'roles' && profile.role !== 'admin') {
+    showMessage('ロール管理は管理者のみ利用できます。');
+    return null;
+  }
+  if (page === 'tests') {
+    const siteSnap = await getDoc(doc(db, 'systemSettings', 'siteControl'));
+    const enabled = siteSnap.exists() ? (siteSnap.data().features?.tests ?? true) : true;
+    if (!enabled) {
+      showMessage('検証・テスト機能は現在非公開です。');
+      return null;
+    }
+  }
+  return profile;
+}
+
+async function setupAccess(profile) {
+  const form = $('#access-form');
+  const snap = await getDoc(doc(db, 'systemSettings', 'accessControl'));
+  const data = snap.exists() ? snap.data() : {};
+  const defaults = {
+    enabled: true, weekdaysOnly: true, morningStart: '08:15',
+    lunchStart: '13:15', lunchEnd: '13:55', afterSchoolStart: '16:00',
+    emergencyOverride: false, overrideReason: ''
+  };
+  for (const [key, fallback] of Object.entries(defaults)) {
+    const field = form.elements.namedItem(key);
+    if (field.type === 'checkbox') field.checked = data[key] ?? fallback;
+    else field.value = data[key] ?? fallback;
+  }
+  if (profile.role === 'officer') {
+    [...form.elements].forEach(field => { field.disabled = true; });
+    return;
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const next = Object.fromEntries(new FormData(form).entries());
+    for (const key of ['enabled', 'weekdaysOnly', 'emergencyOverride']) next[key] = form.elements.namedItem(key).checked;
+    next.morningStartMinutes = minutesFromTime(next.morningStart, '08:15');
+    next.lunchStartMinutes = minutesFromTime(next.lunchStart, '13:15');
+    next.lunchEndMinutes = minutesFromTime(next.lunchEnd, '13:55');
+    next.afterSchoolStartMinutes = minutesFromTime(next.afterSchoolStart, '16:00');
+    try {
+      await setDoc(doc(db, 'systemSettings', 'accessControl'), {
+        ...next, updatedAt: serverTimestamp(), updatedBy: auth.currentUser.uid
+      }, { merge: true });
+      await writeAudit('アクセス制限設定を更新', 'systemSettings', 'accessControl');
+      showMessage('アクセス制限を保存しました。', 'success');
+    } catch (error) {
+      showMessage(`保存できませんでした（${error.code || error.message}）。`);
+    }
+  });
+}
+
+async function setupFeatures(profile) {
+  const form = $('#features-form');
+  const snap = await getDoc(doc(db, 'systemSettings', 'siteControl'));
+  const features = snap.exists() ? (snap.data().features || {}) : {};
+  for (const key of ['petitions', 'feedback', 'tests']) {
+    form.elements.namedItem(key).checked = features[key] ?? (key === 'tests');
+  }
+  if (profile.role === 'officer') {
+    [...form.elements].forEach(field => { field.disabled = true; });
+    return;
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const next = {};
+    for (const key of ['petitions', 'feedback', 'tests']) next[key] = form.elements.namedItem(key).checked;
+    try {
+      await setDoc(doc(db, 'systemSettings', 'siteControl'), {
+        features: next, updatedAt: serverTimestamp(), updatedBy: auth.currentUser.uid
+      }, { merge: true });
+      await writeAudit('機能公開設定を更新', 'systemSettings', 'siteControl');
+      showMessage('機能公開設定を保存しました。', 'success');
+    } catch (error) {
+      showMessage(`保存できませんでした（${error.code || error.message}）。`);
+    }
+  });
+}
+
+async function setupRoles(profile) {
+  const tbody = $('#roles-table');
+  try {
+    const snap = await getDocs(collection(db, 'users'));
+    const users = snap.docs.map(item => ({ id: item.id, ...item.data() }));
+    if (!users.length) {
+      tbody.innerHTML = '<tr><td colspan="5">登録ユーザーはありません。</td></tr>';
+      return;
+    }
+    tbody.innerHTML = users.map(user => {
+      const self = user.id === auth.currentUser.uid;
+      const canEditTarget = !self && (profile.role === 'admin' || ['student', 'officer'].includes(user.role));
+      const allowedRoles = profile.role === 'admin' ? Object.entries(ROLE_LABELS) : Object.entries(ROLE_LABELS).filter(([role]) => ['student', 'officer'].includes(role));
+      const roleControl = canEditTarget
+        ? `<select class="btn-xs" data-role="${escapeHTML(user.id)}">${allowedRoles.map(([role, label]) => `<option value="${role}" ${user.role === role ? 'selected' : ''}>${label}</option>`).join('')}</select>`
+        : `<span>${escapeHTML(ROLE_LABELS[user.role] || user.role || '未設定')}</span>`;
+      const canChangeActive = canEditTarget;
+      const activeControl = canChangeActive
+        ? `<button class="btn-xs" data-active="${escapeHTML(user.id)}">${user.active ? '停止' : '有効化'}</button>`
+        : '<small>変更不可</small>';
+      return `<tr><td>${escapeHTML(user.displayName || '名前未設定')}</td><td>${escapeHTML(user.email || '—')}</td><td>${roleControl}</td><td>${user.active ? '有効' : '停止'}</td><td>${activeControl}</td></tr>`;
+    }).join('');
+
+    tbody.querySelectorAll('[data-role]').forEach(select => select.addEventListener('change', async () => {
+      try {
+        await updateDoc(doc(db, 'users', select.dataset.role), { role: select.value, updatedAt: serverTimestamp() });
+        await writeAudit(`ユーザー権限を${ROLE_LABELS[select.value]}に変更`, 'users', select.dataset.role);
+        showMessage('ロールを更新しました。', 'success');
+        await setupRoles(profile);
+      } catch (error) {
+        showMessage(`ロールを更新できませんでした（${error.code || error.message}）。`);
+      }
+    }));
+    tbody.querySelectorAll('[data-active]').forEach(button => button.addEventListener('click', async () => {
+      const target = users.find(user => user.id === button.dataset.active);
+      if (!target) return;
+      try {
+        await updateDoc(doc(db, 'users', target.id), { active: !target.active, updatedAt: serverTimestamp() });
+        await writeAudit(`アカウントを${target.active ? '停止' : '有効化'}`, 'users', target.id);
+        await setupRoles(profile);
+      } catch (error) {
+        showMessage(`アカウント状態を変更できませんでした（${error.code || error.message}）。`);
+      }
+    }));
+  } catch (error) {
+    tbody.innerHTML = `<tr><td colspan="5">取得に失敗しました：${escapeHTML(error.code || error.message)}</td></tr>`;
+  }
+}
+
+function setupTests(profile) {
+  $('#run-tests').addEventListener('click', async () => {
+    const output = $('#test-results');
+    output.innerHTML = '';
+    const tests = [
+      ['Firebase Auth', () => Boolean(auth.currentUser)],
+      ['Firestore接続', async () => { await getDoc(doc(db, 'systemSettings', 'accessControl')); return true; }],
+      ['プロフィール', async () => { const snap = await getDoc(doc(db, 'users', auth.currentUser.uid)); return snap.exists() && snap.data().active === true; }],
+      ['管理ページ権限', () => ['admin', 'teacher', 'officer'].includes(profile.role)]
+    ];
+    for (const [label, check] of tests) {
+      let passed = false;
+      let detail = '';
+      try {
+        passed = await check();
+        detail = passed ? '確認できました' : '条件を満たしていません';
+      } catch (error) {
+        detail = error.code || error.message;
+      }
+      const row = document.createElement('div');
+      row.className = `test-result ${passed ? 'pass' : 'fail'}`;
+      row.textContent = `${passed ? '✓' : '!'} ${label} — ${detail}`;
+      output.append(row);
+    }
+  });
+}
+
 await authPersistence;
-onAuthStateChanged(auth,async user=>{if(!user){location.replace('../../login.html?return=admin');return;}try{const snap=await getDoc(doc(db,'users',user.uid));if(!snap.exists()||snap.data().active!==true){await signOut(auth);location.replace('../../login.html');return;}const profile=snap.data();if(!['admin','teacher','officer'].includes(profile.role)){location.replace('../../index.html');return;}if(['access','features','roles'].includes(page)&&!['admin','teacher'].includes(profile.role)){msg('このページは教職員・管理者のみ利用できます。');return;}if(page==='roles'&&profile.role!=='admin'){msg('ロール管理はシステム管理者のみ利用できます。');return;}guard.hidden=true;app.hidden=false;$('#management-user').textContent=`${profile.displayName||user.email} · ${roles[profile.role]||profile.role}`;if(page==='access')setupAccess(profile);if(page==='features')setupFeatures(profile);if(page==='roles')setupRoles(profile);if(page==='tests')setupTests(profile);}catch(error){console.error(error);msg(`認証・権限確認に失敗しました（${error.code||error.message}）。`);}});
-async function setupAccess(profile){const form=$('#access-form');const snap=await getDoc(doc(db,'systemSettings','accessControl'));const d=snap.exists()?snap.data():{};for(const [key,def] of Object.entries({enabled:true,weekdaysOnly:true,morningStart:'08:15',lunchStart:'13:15',lunchEnd:'13:55',afterSchoolStart:'16:00',emergencyOverride:false,overrideReason:''})){const el=form.elements.namedItem(key);if(el.type==='checkbox')el.checked=d[key]??def;else el.value=d[key]??def;}if(profile.role==='officer'){form.querySelectorAll('input,button').forEach(e=>e.disabled=true);return;}form.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());for(const k of ['enabled','weekdaysOnly','emergencyOverride'])data[k]=form.elements.namedItem(k).checked;try{await setDoc(doc(db,'systemSettings','accessControl'),{...data,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});await audit('アクセス制限設定を更新','systemSettings');msg('保存しました。','success');}catch(err){msg(`保存できませんでした（${err.code||err.message}）。`);}});}
-async function setupFeatures(profile){const form=$('#features-form');const snap=await getDoc(doc(db,'systemSettings','siteControl'));const features=snap.exists()?snap.data().features||{}:{};for(const key of ['petitions','feedback','tests'])form.elements.namedItem(key).checked=features[key]??(key==='tests');if(profile.role==='officer'){form.querySelectorAll('input,button').forEach(e=>e.disabled=true);return;}form.addEventListener('submit',async e=>{e.preventDefault();const next={};for(const key of ['petitions','feedback','tests'])next[key]=form.elements.namedItem(key).checked;try{await setDoc(doc(db,'systemSettings','siteControl'),{features:next,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});await audit('機能公開設定を更新','systemSettings');msg('Firebaseへ保存しました。','success');}catch(err){msg(`保存できませんでした（${err.code||err.message}）。`);}});}
-async function setupRoles(profile){const tbody=$('#roles-table');try{const snap=await getDocs(collection(db,'users'));const users=snap.docs.map(d=>({id:d.id,...d.data()}));if(!users.length){tbody.innerHTML='<tr><td colspan="5">登録ユーザーはありません。</td></tr>';return;}tbody.innerHTML=users.map(u=>`<tr><td>${escapeHTML(u.displayName||'名前未設定')}</td><td>${escapeHTML(u.email||'—')}</td><td><select class="btn-xs" data-role="${escapeHTML(u.id)}" ${u.id===auth.currentUser.uid?'disabled':''}>${Object.entries(roles).map(([k,v])=>`<option value="${k}" ${u.role===k?'selected':''}>${v}</option>`).join('')}</select></td><td>${u.active?'有効':'停止'}</td><td>${u.id===auth.currentUser.uid?'自分のアカウント':`<button class="btn-xs" data-active="${escapeHTML(u.id)}">${u.active?'停止':'有効化'}</button>`}</td></tr>`).join('');tbody.querySelectorAll('[data-role]').forEach(el=>el.addEventListener('change',async()=>{if(el.value==='admin'&&profile.role!=='admin'){msg('管理者への昇格は管理者のみ可能です。');return;}try{await updateDoc(doc(db,'users',el.dataset.role),{role:el.value,updatedAt:serverTimestamp()});await audit(`ユーザー権限を${roles[el.value]}に変更`,'users');msg('ロールを更新しました。','success');setupRoles(profile);}catch(err){msg(`更新失敗（${err.code||err.message}）。`);}}));tbody.querySelectorAll('[data-active]').forEach(el=>el.addEventListener('click',async()=>{const u=users.find(x=>x.id===el.dataset.active);if(!u)return;try{await updateDoc(doc(db,'users',u.id),{active:!u.active,updatedAt:serverTimestamp()});await audit(`アカウントを${u.active?'停止':'有効化'}`,'users');setupRoles(profile);}catch(err){msg(`更新失敗（${err.code||err.message}）。`);}}));}catch(err){tbody.innerHTML=`<tr><td colspan="5">取得に失敗しました：${escapeHTML(err.code||err.message)}</td></tr>`;}}
-function setupTests(profile){$('#run-tests').addEventListener('click',async()=>{const box=$('#test-results');box.innerHTML='';const tests=[['Firebase Auth',()=>!!auth.currentUser],['Firestore接続',async()=>{await getDoc(doc(db,'systemSettings','accessControl'));return true;}],['プロフィール',async()=>{const p=await getDoc(doc(db,'users',auth.currentUser.uid));return p.exists()&&p.data().active===true;}],['管理ページ権限',()=>['admin','teacher','officer'].includes(profile.role)]];for(const [label,fn] of tests){let ok=false,detail='';try{ok=await fn();detail=ok?'確認できました':'条件を満たしていません';}catch(e){detail=e.code||e.message;}const row=document.createElement('div');row.className='test-result '+(ok?'pass':'fail');row.textContent=`${ok?'✓':'!'} ${label} — ${detail}`;box.append(row);}});}
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    location.replace('../../login.html?return=admin');
+    return;
+  }
+  try {
+    const profile = await requireProfile(user);
+    if (!profile) return;
+    guard.hidden = true;
+    app.hidden = false;
+    $('#management-user').textContent = `${profile.displayName || user.email} · ${ROLE_LABELS[profile.role] || profile.role}`;
+    if (page === 'access') await setupAccess(profile);
+    if (page === 'features') await setupFeatures(profile);
+    if (page === 'roles') await setupRoles(profile);
+    if (page === 'tests') setupTests(profile);
+  } catch (error) {
+    console.error(error);
+    showMessage(`認証・権限確認に失敗しました（${error.code || error.message}）。`);
+  }
+});
+
+document.getElementById('management-logout')?.addEventListener('click', async () => {
+  await signOut(auth);
+  location.replace('../../login.html');
+});

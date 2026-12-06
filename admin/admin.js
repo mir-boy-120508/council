@@ -1,6 +1,6 @@
 
 /**
- * Countil 管理画面
+ * Council 管理画面
  * 管理画面専用の処理をこのファイルに集約。
  * Firebase Firestore を使用し、localStorage の仮データには依存しません。
  */
@@ -234,7 +234,7 @@ function renderNews() {
       <td class="admin-actions">
         <button class="btn-xs" data-edit-news="${escapeHTML(item.id)}">編集</button>
         <button class="btn-xs" data-toggle-news="${escapeHTML(item.id)}">${item.status === 'published' ? '非公開' : '公開'}</button>
-        <button class="btn-xs btn-xs-danger" data-delete-news="${escapeHTML(item.id)}">削除</button>
+        ${canTeacher() ? `<button class="btn-xs btn-xs-danger" data-delete-news="${escapeHTML(item.id)}">削除</button>` : ''}
       </td>
     </tr>`).join('');
   tbody.querySelectorAll('[data-edit-news]').forEach(button => button.onclick = () => {
@@ -292,7 +292,7 @@ function renderEvents() {
       <td class="admin-actions">
         <button class="btn-xs" data-edit-event="${escapeHTML(item.id)}">編集</button>
         <button class="btn-xs" data-toggle-event="${escapeHTML(item.id)}">${item.published === false ? '公開' : '非公開'}</button>
-        <button class="btn-xs btn-xs-danger" data-delete-event="${escapeHTML(item.id)}">削除</button>
+        ${canTeacher() ? `<button class="btn-xs btn-xs-danger" data-delete-event="${escapeHTML(item.id)}">削除</button>` : ''}
       </td>
     </tr>`).join('');
   tbody.querySelectorAll('[data-edit-event]').forEach(button => button.onclick = () => {
@@ -403,7 +403,7 @@ function renderFeedback() {
   const labels = { new: '未確認', unreviewed: '未確認', reviewing: '検討中', resolved: '対応済み' };
   tbody.innerHTML = items.map(item => `
     <tr>
-      <td>${escapeHTML(dateText(item.createdAt))}</td>
+      <td>${escapeHTML(dateText(item.timestamp || item.createdAt))}</td>
       <td>${escapeHTML(item.category || '未分類')}</td>
       <td style="white-space:pre-wrap;max-width:460px;">${escapeHTML(item.content || '')}<br><small>回答希望：${item.wantsReply ? 'あり' : 'なし'}</small></td>
       <td><select class="btn-xs" data-feedback-status="${escapeHTML(item.id)}">
@@ -424,7 +424,7 @@ function renderFeedback() {
   tbody.querySelectorAll('[data-feedback-note]').forEach(button => button.onclick = async () => {
     const item = items.find(row => row.id === button.dataset.feedbackNote);
     if (!item) return;
-    const note = prompt('内部対応メモ（管理者のみ閲覧）：', item.adminNote || '');
+    const note = prompt('内部対応メモ（生徒には公開されません）：', item.adminNote || '');
     if (note === null) return;
     try {
       await updateDoc(doc(db, COLLECTIONS.feedback, item.id), { adminNote: note.trim(), updatedAt: serverTimestamp() });
@@ -451,7 +451,7 @@ function renderProgress() {
       <td class="admin-actions">
         <button class="btn-xs" data-edit-progress="${escapeHTML(item.id)}">編集</button>
         <button class="btn-xs" data-toggle-progress="${escapeHTML(item.id)}">${item.published ? '非公開' : '公開'}</button>
-        <button class="btn-xs btn-xs-danger" data-delete-progress="${escapeHTML(item.id)}">削除</button>
+        ${canTeacher() ? `<button class="btn-xs btn-xs-danger" data-delete-progress="${escapeHTML(item.id)}">削除</button>` : ''}
       </td>
     </tr>`).join('');
   tbody.querySelectorAll('[data-edit-progress]').forEach(button => button.onclick = () => {
@@ -563,10 +563,10 @@ function renderUsers() {
       <td>${escapeHTML(ROLE_LABELS[user.role] || user.role || '未設定')}</td>
       <td>${escapeHTML(dateText(user.updatedAt || user.createdAt))}<br>${user.active ? '有効' : '停止中'}</td>
       <td class="admin-actions">
-        <select class="btn-xs" data-user-role="${escapeHTML(user.id)}" ${user.id === auth.currentUser?.uid || (user.role === 'admin' && !canAdmin()) ? 'disabled' : ''}>
-          ${Object.entries(ROLE_LABELS).map(([role, label]) => `<option value="${role}" ${user.role === role ? 'selected' : ''}>${label}</option>`).join('')}
+        <select class="btn-xs" data-user-role="${escapeHTML(user.id)}" ${user.id === auth.currentUser?.uid || (!canAdmin() && !['student', 'officer'].includes(user.role)) ? 'disabled' : ''}>
+          ${Object.entries(ROLE_LABELS).filter(([role]) => canAdmin() || ['student', 'officer'].includes(role) || role === user.role).map(([role, label]) => `<option value="${role}" ${user.role === role ? 'selected' : ''}>${label}</option>`).join('')}
         </select>
-        ${user.id !== auth.currentUser?.uid && !(user.role === 'admin' && !canAdmin()) ? `<button class="btn-xs" data-user-active="${escapeHTML(user.id)}">${user.active ? '停止' : '有効化'}</button>` : '<small>変更不可</small>'}
+        ${user.id !== auth.currentUser?.uid && (canAdmin() || ['student', 'officer'].includes(user.role)) ? `<button class="btn-xs" data-user-active="${escapeHTML(user.id)}">${user.active ? '停止' : '有効化'}</button>` : '<small>変更不可</small>'}
       </td>
     </tr>`).join('');
   tbody.querySelectorAll('[data-user-role]').forEach(select => select.onchange = async () => {
@@ -632,6 +632,18 @@ function bindScheduleForm() {
     if (!canTeacher()) return alert('この設定は教職員または管理者のみ変更できます。');
     const data = Object.fromEntries(new FormData(form).entries());
     for (const name of ['enabled', 'weekdaysOnly', 'emergencyOverride']) data[name] = form.elements.namedItem(name).checked;
+    const toMinutes = (value, fallback) => {
+      const [hours, minutes] = String(value || fallback).split(':').map(Number);
+      if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+        const [fallbackHours, fallbackMinutes] = fallback.split(':').map(Number);
+        return fallbackHours * 60 + fallbackMinutes;
+      }
+      return hours * 60 + minutes;
+    };
+    data.morningStartMinutes = toMinutes(data.morningStart, '08:15');
+    data.lunchStartMinutes = toMinutes(data.lunchStart, '13:15');
+    data.lunchEndMinutes = toMinutes(data.lunchEnd, '13:55');
+    data.afterSchoolStartMinutes = toMinutes(data.afterSchoolStart, '16:00');
     try {
       await setDoc(doc(db, COLLECTIONS.settings, 'accessControl'), { ...data, updatedAt: serverTimestamp(), updatedBy: auth.currentUser.uid }, { merge: true });
       await audit('アクセス時間制限設定を更新', 'systemSettings', 'accessControl');
@@ -649,7 +661,7 @@ function renderLogs() {
   if (!items.length) return setTableMessage(tbody, '操作履歴はまだありません。', 4);
   tbody.innerHTML = items.map(item => `
     <tr>
-      <td>${escapeHTML(dateText(item.createdAt))}</td>
+      <td>${escapeHTML(dateText(item.timestamp || item.createdAt))}</td>
       <td>${escapeHTML(item.actorDisplayName || item.actorEmail || item.actorUid || '不明')}</td>
       <td>${escapeHTML(item.action || '操作')}</td>
       <td>${escapeHTML(item.targetType || '')} ${escapeHTML(item.targetId || '')}</td>
@@ -701,7 +713,7 @@ export async function refreshAll() {
   const names = [COLLECTIONS.news, COLLECTIONS.events, COLLECTIONS.petitions, COLLECTIONS.feedback, COLLECTIONS.progress, COLLECTIONS.rules];
   if (canTeacher()) names.push(COLLECTIONS.users, COLLECTIONS.logs);
   const results = await Promise.all(names.map(async name => {
-    try { return { name, rows: await readCollection(name, name === COLLECTIONS.events ? 'startAt' : name === COLLECTIONS.news ? 'publishedAt' : name === COLLECTIONS.logs ? 'createdAt' : 'updatedAt') }; }
+    try { return { name, rows: await readCollection(name, name === COLLECTIONS.events ? 'startAt' : name === COLLECTIONS.news ? 'publishedAt' : name === COLLECTIONS.logs ? 'timestamp' : 'updatedAt') }; }
     catch (error) { return { name, error, rows: [] }; }
   }));
   const failed = results.filter(result => result.error);
