@@ -1,4 +1,3 @@
-
 /**
  * Council 管理画面
  * 管理画面専用の処理をこのファイルに集約。
@@ -377,7 +376,7 @@ function renderPetitions() {
     const item = items.find(row => row.id === button.dataset.petitionProgress);
     if (!item) return;
     try {
-      const newId = await saveDocument(COLLECTIONS.progress, '', {
+      await saveDocument(COLLECTIONS.progress, '', {
         title: item.title,
         summary: item.description || '',
         explanation: `提案・署名（賛同${Number(item.signatureCount || 0)}名）を受け、生徒会で検討を開始しました。`,
@@ -561,12 +560,12 @@ function renderUsers() {
       <td>${escapeHTML(user.displayName || '名前未設定')}</td>
       <td>${escapeHTML(user.email || user.studentId || '—')}</td>
       <td>${escapeHTML(ROLE_LABELS[user.role] || user.role || '未設定')}</td>
-      <td>${escapeHTML(dateText(user.updatedAt || user.createdAt))}<br>${user.active ? '有効' : '停止中'}</td>
+      <td>${escapeHTML(dateText(user.updatedAt || user.createdAt))}<br>${user.active ? '利用中' : '未承認・停止中'}</td>
       <td class="admin-actions">
         <select class="btn-xs" data-user-role="${escapeHTML(user.id)}" ${user.id === auth.currentUser?.uid || (!canAdmin() && !['student', 'officer'].includes(user.role)) ? 'disabled' : ''}>
           ${Object.entries(ROLE_LABELS).filter(([role]) => canAdmin() || ['student', 'officer'].includes(role) || role === user.role).map(([role, label]) => `<option value="${role}" ${user.role === role ? 'selected' : ''}>${label}</option>`).join('')}
         </select>
-        ${user.id !== auth.currentUser?.uid && (canAdmin() || ['student', 'officer'].includes(user.role)) ? `<button class="btn-xs" data-user-active="${escapeHTML(user.id)}">${user.active ? '停止' : '有効化'}</button>` : '<small>変更不可</small>'}
+        ${user.id !== auth.currentUser?.uid && (canAdmin() || ['student', 'officer'].includes(user.role)) ? `<button class="btn-xs" data-user-active="${escapeHTML(user.id)}">${user.active ? '停止' : '承認・有効化'}</button>` : '<small>変更不可</small>'}
       </td>
     </tr>`).join('');
   tbody.querySelectorAll('[data-user-role]').forEach(select => select.onchange = async () => {
