@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>長崎市立橘中学校 生徒会｜Countil</title>
+  <title>長崎市立橘中学校 生徒会｜Council</title>
   <meta name="description" content="長崎市立橘中学校の生徒会公式プラットフォーム。お知らせ、行事、活動の進捗、提案・署名などを掲載しています。">
 
-  <meta property="og:title" content="長崎市立橘中学校 生徒会｜Countil">
+  <meta property="og:title" content="長崎市立橘中学校 生徒会｜Council">
   <meta property="og:description" content="長崎市立橘中学校 生徒会公式プラットフォーム">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ja_JP">
@@ -16,195 +16,212 @@
 
   <style>
     /* =========================================
-       COUNTIL HOME
+       COUNCIL — HOMEPAGE
     ========================================= */
 
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.55);
+      --glass-bg-hover: rgba(255, 255, 255, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.8);
+      --glass-shadow: 0 30px 60px rgba(20, 30, 50, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --glass-shadow-hover: 0 40px 80px rgba(20, 30, 50, 0.18), inset 0 1px 0 rgba(255, 255, 255, 1);
+      --c-ink: #18191e;
+      --c-muted: #6b707c;
+    }
+
     html {
-      scroll-snap-type: none;
       scroll-behavior: auto;
+    }
+
+    body {
+      background: #eef1f6;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--c-ink);
     }
 
     .home-main {
       width: 100%;
-      overflow: hidden;
-      color: #1d1d1f;
-    }
-
-    .home-section {
       position: relative;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 100svh;
-      padding: 65px clamp(24px, 8vw, 120px) 34px;
-      overflow: hidden;
-      text-decoration: none;
-      color: inherit;
+      overflow: visible;
       isolation: isolate;
     }
 
-    .home-section,
-    .home-section * {
+    .home-main *,
+    .home-main *::before,
+    .home-main *::after {
       box-sizing: border-box;
     }
 
-    .home-section:focus-visible {
-      outline: 3px solid #0071e3;
-      outline-offset: -5px;
-    }
+    /* =========================================
+       COMMON SECTION STYLE
+    ========================================= */
 
-    .home-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .home-section {
       position: relative;
-      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 90svh;
+      padding: 70px clamp(24px, 7vw, 100px) 45px;
+      overflow: hidden;
+      isolation: isolate;
+      text-decoration: none;
+      color: inherit;
     }
 
-    .home-index {
-      font-size: 12px;
-      letter-spacing: .12em;
-      color: #77777c;
+    .home-section:focus-visible {
+      outline: 4px solid #1769e0;
+      outline-offset: -6px;
+    }
+
+    .home-section::before {
+      content: "";
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -2;
+      pointer-events: none;
+      opacity: 0.6;
     }
 
     .home-content {
       width: 100%;
-      max-width: 1100px;
+      max-width: 1160px;
       margin: auto;
-      padding: 65px 0 90px;
       position: relative;
-      z-index: 1;
-    }
-
-    .home-kicker {
-      display: block;
-      font-size: 13px;
-      letter-spacing: .08em;
-      color: #77777c;
-      margin-bottom: 18px;
+      z-index: 2;
     }
 
     .home-heading {
-      font-size: clamp(42px, 7vw, 86px);
-      font-weight: 600;
-      line-height: 1.12;
-      letter-spacing: -.055em;
-      margin: 0;
+      margin: 0 0 14px 0;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.15;
+      font-weight: 750;
+      letter-spacing: -0.03em;
     }
 
     .home-description {
-      font-size: clamp(14px, 1.5vw, 17px);
-      line-height: 1.9;
-      color: #6e6e73;
-      margin: 20px 0 0;
+      max-width: 600px;
+      margin: 0 0 40px 0;
+      font-size: clamp(15px, 1.6vw, 17px);
+      line-height: 1.85;
+      color: var(--c-muted);
     }
+
+    /* =========================================
+       LIQUID GLASS
+    ========================================= */
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      box-shadow: var(--glass-shadow);
+      transition:
+        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        background 0.3s ease;
+    }
+
+    .home-section:hover .glass-panel.interactive:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--glass-shadow-hover);
+      background: var(--glass-bg-hover);
+    }
+
+    /* =========================================
+       MORE BUTTON
+    ========================================= */
 
     .home-bottom {
       position: relative;
-      z-index: 3;
+      z-index: 5;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 17px;
+      justify-content: center;
+      margin-top: 30px;
     }
 
     .home-more {
       display: inline-flex;
-      justify-content: center;
       align-items: center;
-      min-width: 158px;
-      min-height: 46px;
-      padding: 0 27px;
-      border-radius: 30px;
-      background: #0071e3;
+      justify-content: center;
+      min-width: 170px;
+      min-height: 48px;
+      padding: 0 28px;
+      border-radius: 999px;
+      background: rgba(24, 25, 30, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: white;
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: .02em;
-      transition: background .2s ease, transform .2s ease;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      transition: transform 0.2s ease, background 0.2s ease;
     }
 
     .home-section:hover .home-more {
-      background: #0077ed;
       transform: translateY(-2px);
-    }
-
-    .home-bottom-note {
-      font-size: 11px;
-      color: #929297;
+      background: rgba(24, 25, 30, 1);
     }
 
     /* =========================================
-       00 TOP
+       00 INTRO — FIXED BACKGROUND
     ========================================= */
 
     .home-intro {
-      background: #f5f5f7;
+      position: sticky;
+      top: 0;
+      z-index: 0;
+
+      height: 100svh;
+      min-height: 100svh;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: 60px clamp(24px, 10vw, 160px);
+
+      background:
+        radial-gradient(circle at 80% 20%, rgba(180, 210, 255, 0.6) 0, transparent 40%),
+        radial-gradient(circle at 10% 80%, rgba(255, 205, 235, 0.5) 0, transparent 45%),
+        linear-gradient(135deg, #f4f6fa, #e6ebf5);
+    }
+
+    .home-intro::before {
+      display: none;
     }
 
     .home-intro .home-content {
-      max-width: 1200px;
+      max-width: 1050px;
     }
 
-    .intro-title {
-      font-size: clamp(42px, 8vw, 94px);
-      line-height: 1.13;
-      letter-spacing: -.06em;
-      font-weight: 600;
-      margin: 0;
-    }
-
-    .intro-title span {
+    .intro-inner {
       display: block;
-      color: #77777c;
-      font-size: .36em;
-      letter-spacing: .01em;
-      margin-top: 20px;
-      font-weight: 400;
+      width: 100%;
     }
 
-    .intro-board {
-      margin-top: 65px;
-      display: grid;
-      grid-template-columns: 1.3fr 1fr 1fr;
-      gap: 14px;
-      align-items: stretch;
+    .intro-lead {
+      max-width: 850px;
+      margin: 0;
+      font-size: clamp(20px, 2.4vw, 30px);
+      line-height: 1.9;
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      color: #555d6b;
     }
 
-    .intro-panel {
-      min-height: 145px;
-      padding: 24px;
-      border-radius: 18px;
-      background: white;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 5px 24px rgba(0,0,0,.035);
-    }
+    /* 各セクションを紹介部分より前面に配置 */
 
-    .intro-panel small {
-      font-size: 11px;
-      color: #88888d;
-      letter-spacing: .06em;
-    }
-
-    .intro-panel strong {
-      font-size: clamp(18px, 2vw, 25px);
-      font-weight: 600;
-      letter-spacing: -.04em;
-    }
-
-    .intro-panel:first-child {
-      background: #e5edfa;
-    }
-
-    .intro-panel:first-child strong {
-      font-size: clamp(23px, 3vw, 38px);
-    }
-
-    .intro-panel:last-child {
-      background: #e8f1e9;
+    .home-section:not(.home-intro) {
+      position: relative;
+      z-index: 2;
+      min-height: 100svh;
     }
 
     /* =========================================
@@ -212,45 +229,62 @@
     ========================================= */
 
     .section-news {
-      background: #e9f0fa;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(200, 225, 255, 0.7) 0, transparent 40%),
+        linear-gradient(135deg, #edf3ff, #dfe9fb);
     }
 
-    .news-preview {
-      margin-top: 45px;
-      max-width: 850px;
-      background: white;
-      border-radius: 18px;
-      padding: 10px 30px;
-      box-shadow: 0 15px 45px rgba(31,61,100,.07);
+    .section-news::before {
+      right: -5%;
+      bottom: 10%;
+      background: rgba(100, 160, 255, 0.25);
     }
 
-    .news-item {
+    .news-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    .news-main-card {
+      padding: 35px;
+    }
+
+    .news-main-card h3 {
+      margin: 0 0 12px 0;
+      font-size: 22px;
+      font-weight: 750;
+    }
+
+    .news-main-card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--c-muted);
+    }
+
+    .news-sub-stack {
       display: flex;
-      align-items: center;
-      gap: 25px;
-      padding: 22px 0;
-      border-bottom: 1px solid #e9e9ed;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .news-item:last-child {
-      border-bottom: 0;
+    .news-sub-card {
+      padding: 24px;
+      flex: 1;
     }
 
-    .news-date {
-      flex: 0 0 100px;
-      color: #85858b;
-      font-size: 12px;
+    .news-sub-card strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 6px;
     }
 
-    .news-line {
-      font-size: 15px;
-      font-weight: 500;
-    }
-
-    .news-placeholder {
-      color: #a0a0a5;
+    .news-sub-card p {
+      margin: 0;
       font-size: 13px;
-      padding: 24px 0;
+      color: var(--c-muted);
+      line-height: 1.6;
     }
 
     /* =========================================
@@ -258,51 +292,75 @@
     ========================================= */
 
     .section-events {
-      background: #f4eee5;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(255, 225, 200, 0.7) 0, transparent 40%),
+        linear-gradient(135deg, #fff3ea, #fae6d8);
     }
 
-    .calendar-preview {
-      margin-top: 45px;
-      max-width: 850px;
-      background: #fff;
-      border-radius: 18px;
-      padding: 30px;
-      box-shadow: 0 15px 45px rgba(70,50,30,.05);
+    .section-events::before {
+      left: -10%;
+      top: 15%;
+      background: rgba(255, 150, 80, 0.2);
     }
 
-    .calendar-month {
-      font-size: 29px;
-      font-weight: 600;
-      letter-spacing: -.04em;
-      margin-bottom: 24px;
-    }
-
-    .calendar-grid {
+    .events-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 24px;
     }
 
-    .calendar-day {
-      min-height: 54px;
-      padding: 9px;
-      border-radius: 9px;
-      background: #f6f6f7;
-      font-size: 12px;
-      color: #77777c;
+    .event-card-feature {
+      padding: 35px;
+      background: rgba(255, 255, 255, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    .calendar-day.active {
-      background: #f5e4d4;
-      color: #a75b29;
-      font-weight: 600;
-    }
-
-    .calendar-day.header {
-      min-height: auto;
-      background: transparent;
-      text-align: center;
+    .event-card-feature .tag {
       font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #d77b39;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .event-card-feature strong {
+      font-size: 24px;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .event-card-feature p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--c-muted);
+      line-height: 1.7;
+    }
+
+    .events-side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .events-small-card {
+      padding: 24px;
+    }
+
+    .events-small-card h4 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+      font-weight: 750;
+    }
+
+    .events-small-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--c-muted);
+      line-height: 1.6;
     }
 
     /* =========================================
@@ -310,57 +368,50 @@
     ========================================= */
 
     .section-progress {
-      background: #e9f1eb;
+      background:
+        radial-gradient(circle at 85% 85%, rgba(200, 245, 220, 0.7) 0, transparent 40%),
+        linear-gradient(135deg, #eaf6ee, #d8ebe1);
     }
 
-    .progress-preview {
-      max-width: 850px;
-      margin-top: 50px;
-      padding: 35px;
-      background: #fff;
-      border-radius: 18px;
-      box-shadow: 0 15px 45px rgba(30,70,40,.05);
+    .section-progress::before {
+      right: 5%;
+      bottom: -10%;
+      background: rgba(60, 170, 110, 0.2);
     }
 
-    .progress-preview-label {
-      color: #88888d;
+    .progress-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .progress-card {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 200px;
+    }
+
+    .progress-card .num {
       font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #3d9b70;
       margin-bottom: 15px;
     }
 
-    .progress-preview-title {
-      font-size: 23px;
-      font-weight: 600;
-      margin-bottom: 30px;
+    .progress-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 18px;
+      font-weight: 750;
     }
 
-    .progress-track {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 7px;
-    }
-
-    .progress-step {
-      height: 7px;
-      background: #e8e8ed;
-      border-radius: 10px;
-    }
-
-    .progress-step.done {
-      background: #4c9a68;
-    }
-
-    .progress-step.current {
-      background: #a5c9ad;
-    }
-
-    .progress-step-labels {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 15px;
-      color: #88888d;
-      font-size: 11px;
+    .progress-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--c-muted);
+      line-height: 1.7;
     }
 
     /* =========================================
@@ -368,51 +419,62 @@
     ========================================= */
 
     .section-petitions {
-      background: #f1edf8;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(235, 215, 255, 0.7) 0, transparent 40%),
+        linear-gradient(135deg, #f4eeff, #e6dcf5);
     }
 
-    .petition-preview {
-      max-width: 850px;
-      margin-top: 45px;
-      padding: 32px;
-      background: #fff;
-      border-radius: 18px;
-      box-shadow: 0 15px 45px rgba(70,40,100,.05);
+    .section-petitions::before {
+      left: 10%;
+      top: 10%;
+      background: rgba(140, 90, 210, 0.2);
     }
 
-    .petition-label {
-      font-size: 12px;
-      color: #89858f;
+    .petitions-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
     }
 
-    .petition-title {
-      font-size: clamp(20px, 3vw, 30px);
-      font-weight: 600;
-      margin: 22px 0;
-      letter-spacing: -.035em;
+    .petition-main {
+      padding: 35px;
     }
 
-    .petition-meter {
-      height: 8px;
-      background: #eeeaf3;
-      border-radius: 20px;
-      overflow: hidden;
+    .petition-main h3 {
+      margin: 0 0 12px 0;
+      font-size: 22px;
+      font-weight: 750;
     }
 
-    .petition-meter span {
-      display: block;
-      width: 65%;
-      height: 100%;
-      background: #9476c4;
-      border-radius: inherit;
+    .petition-main p {
+      margin: 0 0 20px 0;
+      font-size: 14px;
+      color: var(--c-muted);
+      line-height: 1.8;
     }
 
-    .petition-numbers {
+    .petition-side-stack {
       display: flex;
-      justify-content: space-between;
-      margin-top: 13px;
-      font-size: 12px;
-      color: #88858f;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .petition-sub-card {
+      padding: 24px;
+      flex: 1;
+    }
+
+    .petition-sub-card h4 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+      font-weight: 750;
+    }
+
+    .petition-sub-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--c-muted);
+      line-height: 1.6;
     }
 
     /* =========================================
@@ -420,38 +482,38 @@
     ========================================= */
 
     .section-feedback {
-      background: #e8f0f3;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(210, 240, 250, 0.7) 0, transparent 40%),
+        linear-gradient(135deg, #eaf5f8, #d8ebf1);
     }
 
-    .feedback-preview {
-      max-width: 850px;
-      margin-top: 45px;
+    .section-feedback::before {
+      right: 10%;
+      top: 20%;
+      background: rgba(50, 140, 170, 0.2);
+    }
+
+    .feedback-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .feedback-card {
       padding: 32px;
-      border-radius: 18px;
-      background: #fff;
-      box-shadow: 0 15px 45px rgba(30,60,70,.05);
     }
 
-    .feedback-field {
-      padding: 18px 20px;
-      border: 1px solid #e3e3e8;
-      border-radius: 10px;
-      color: #a0a0a5;
+    .feedback-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 20px;
+      font-weight: 750;
+    }
+
+    .feedback-card p {
+      margin: 0;
       font-size: 14px;
-      margin-bottom: 13px;
-    }
-
-    .feedback-field.large {
-      min-height: 100px;
-    }
-
-    .feedback-send {
-      display: inline-block;
-      background: #347b91;
-      color: white;
-      padding: 12px 27px;
-      border-radius: 30px;
-      font-size: 13px;
+      color: var(--c-muted);
+      line-height: 1.8;
     }
 
     /* =========================================
@@ -459,133 +521,97 @@
     ========================================= */
 
     .section-rules {
-      background: #f1f0ec;
+      background:
+        radial-gradient(circle at 15% 85%, rgba(235, 230, 220, 0.7) 0, transparent 40%),
+        linear-gradient(135deg, #f4f2ec, #e7e4dc);
     }
 
-    .rules-preview {
-      max-width: 850px;
-      margin-top: 45px;
-      padding: 12px 30px;
-      border-radius: 18px;
-      background: #fff;
-      box-shadow: 0 15px 45px rgba(50,50,40,.04);
+    .section-rules::before {
+      left: 5%;
+      bottom: 10%;
+      background: rgba(130, 120, 100, 0.15);
     }
 
-    .rule-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-      padding: 21px 0;
-      border-bottom: 1px solid #ededed;
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    .rules-main {
+      padding: 35px;
+    }
+
+    .rules-main h3 {
+      margin: 0 0 12px 0;
+      font-size: 22px;
+      font-weight: 750;
+    }
+
+    .rules-main p {
+      margin: 0;
       font-size: 14px;
+      color: var(--c-muted);
+      line-height: 1.8;
     }
 
-    .rule-row:last-child {
-      border-bottom: 0;
+    .rules-side {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
-    .rule-status {
-      color: #548565;
-      font-size: 11px;
-      white-space: nowrap;
+    .rules-side h4 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      font-weight: 750;
+    }
+
+    .rules-side p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--c-muted);
+      line-height: 1.7;
     }
 
     /* =========================================
-       RESPONSIVE
+       RESPONSIVE DESIGN
     ========================================= */
 
-    @media (max-width: 650px) {
-      .home-section {
-        padding: 40px 24px 28px;
+    @media (max-width: 900px) {
+      .news-grid,
+      .events-grid,
+      .progress-grid,
+      .petitions-grid,
+      .feedback-grid,
+      .rules-grid {
+        grid-template-columns: 1fr;
       }
+    }
 
-      .home-content {
-        padding: 55px 0 65px;
-      }
-
-      .intro-board {
-        grid-template-columns: 1fr 1fr;
-        gap: 9px;
-        margin-top: 42px;
-      }
-
-      .intro-panel {
-        min-height: 105px;
-        padding: 17px;
-        border-radius: 13px;
-      }
-
-      .intro-panel:first-child {
-        grid-column: 1 / -1;
-      }
-
-      .intro-panel strong {
-        font-size: 17px;
-      }
-
-      .news-preview,
-      .calendar-preview,
-      .progress-preview,
-      .petition-preview,
-      .feedback-preview,
-      .rules-preview {
-        margin-top: 32px;
-        padding: 20px;
-        border-radius: 14px;
-      }
-
-      .news-item {
-        gap: 12px;
-        padding: 17px 0;
-      }
-
-      .news-date {
-        flex-basis: 75px;
-        font-size: 10px;
-      }
-
-      .news-line {
-        font-size: 13px;
-      }
-
-      .calendar-day {
-        min-height: 40px;
-        padding: 7px 4px;
-        font-size: 10px;
-      }
-
-      .calendar-grid {
-        gap: 5px;
-      }
-
-      .calendar-month {
-        font-size: 24px;
-      }
-
-      .progress-preview-title {
-        font-size: 18px;
-      }
-
-      .progress-step-labels {
-        font-size: 9px;
-      }
-
-      .petition-title {
-        font-size: 21px;
-      }
-
-      .rule-row {
-        font-size: 12px;
-        gap: 10px;
+    @media (max-width: 600px) {
+      .home-section:not(.home-intro) {
+        min-height: 100svh;
+        padding: 50px 20px 35px;
       }
 
       .home-heading {
-        font-size: clamp(42px, 12vw, 64px);
+        font-size: 28px;
+      }
+
+      .home-intro {
+        padding: 40px 26px;
+      }
+
+      .intro-lead {
+        font-size: 19px;
+        line-height: 1.9;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .glass-panel,
       .home-more {
         transition: none;
       }
@@ -599,337 +625,231 @@
 
 <main class="home-main">
 
-  <!-- TOP -->
+  <!-- =====================================
+       INTRO SECTION
+       最背面に固定される紹介レイヤー
+  ====================================== -->
 
   <section class="home-section home-intro">
-
-    <div class="home-top">
-      <span class="home-index">長崎市立橘中学校 · 生徒会</span>
-    </div>
-
     <div class="home-content">
-
-      <h1 class="intro-title">
-        橘中学校
-        <span>生徒会公式プラットフォーム</span>
-      </h1>
-
-      <div class="intro-board">
-
-        <div class="intro-panel">
-          <small>COUNTIL</small>
-          <strong>生徒会からのお知らせ</strong>
-        </div>
-
-        <div class="intro-panel">
-          <small>EVENTS</small>
-          <strong>行事・イベント</strong>
-        </div>
-
-        <div class="intro-panel">
-          <small>PROGRESS</small>
-          <strong>活動の進捗</strong>
-        </div>
-
+      <div class="intro-inner">
+        <p class="intro-lead">
+          長崎市立橘中学校の生徒会ウェブサイト「Council」へようこそ。<br>生徒の皆さんや保護者の方に向けて、お知らせや行事予定、日々の取り組みの進捗をお届けします。
+        </p>
       </div>
-
     </div>
-
-    <div class="home-bottom">
-      <span class="home-bottom-note">SCROLL</span>
-    </div>
-
   </section>
 
-
-  <!-- NEWS -->
+  <!-- =====================================
+       01 お知らせ
+  ====================================== -->
 
   <a href="newsroom.html" class="home-section section-news">
-
-    <div class="home-top">
-      <span class="home-index">01 / INFORMATION</span>
-    </div>
-
     <div class="home-content">
-
-      <span class="home-kicker">INFORMATION</span>
       <h2 class="home-heading">お知らせ</h2>
       <p class="home-description">
-        生徒会からの最新情報を掲載しています。
+        生徒会からの大切な連絡事項や、学校生活に関する最新の情報を確認できます。
       </p>
 
-      <div class="news-preview">
-
-        <div class="news-item">
-          <span class="news-date">NEWS</span>
-          <span class="news-line">生徒会からのお知らせ</span>
+      <div class="news-grid">
+        <div class="glass-panel news-main-card interactive">
+          <h3>生徒会からの連絡・活動報告</h3>
+          <p>全校生徒に向けたお知らせや、委員会活動の報告などを随時掲載しています。見落としのないよう定期的にご確認ください。</p>
         </div>
 
-        <div class="news-item">
-          <span class="news-date">UPDATE</span>
-          <span class="news-line">活動に関する最新情報</span>
-        </div>
+        <div class="news-sub-stack">
+          <div class="glass-panel news-sub-card interactive">
+            <strong>最新情報</strong>
+            <p>重要なお知らせを素早くキャッチ。</p>
+          </div>
 
-        <div class="news-item">
-          <span class="news-date">REPORT</span>
-          <span class="news-line">生徒会活動報告</span>
+          <div class="glass-panel news-sub-card interactive">
+            <strong>活動の記録</strong>
+            <p>これまでの報告一覧へ。</p>
+          </div>
         </div>
-
       </div>
-
     </div>
 
     <div class="home-bottom">
       <span class="home-more">さらに詳しく</span>
-      <span class="home-bottom-note">NEWSROOM</span>
     </div>
-
   </a>
 
-
-  <!-- EVENTS -->
+  <!-- =====================================
+       02 行事・イベント
+  ====================================== -->
 
   <a href="events.html" class="home-section section-events">
-
-    <div class="home-top">
-      <span class="home-index">02 / EVENTS</span>
-    </div>
-
     <div class="home-content">
-
-      <span class="home-kicker">EVENTS</span>
       <h2 class="home-heading">行事・イベント</h2>
       <p class="home-description">
-        学校行事やイベントの日程を確認できます。
+        今後の学校行事や生徒会が企画するイベントの予定、詳細な内容を掲載しています。
       </p>
 
-      <div class="calendar-preview">
-
-        <div class="calendar-month">CALENDAR</div>
-
-        <div class="calendar-grid">
-          <div class="calendar-day header">日</div>
-          <div class="calendar-day header">月</div>
-          <div class="calendar-day header">火</div>
-          <div class="calendar-day header">水</div>
-          <div class="calendar-day header">木</div>
-          <div class="calendar-day header">金</div>
-          <div class="calendar-day header">土</div>
-
-          <div class="calendar-day">1</div>
-          <div class="calendar-day">2</div>
-          <div class="calendar-day">3</div>
-          <div class="calendar-day">4</div>
-          <div class="calendar-day">5</div>
-          <div class="calendar-day active">6</div>
-          <div class="calendar-day">7</div>
-
-          <div class="calendar-day">8</div>
-          <div class="calendar-day">9</div>
-          <div class="calendar-day">10</div>
-          <div class="calendar-day">11</div>
-          <div class="calendar-day">12</div>
-          <div class="calendar-day">13</div>
-          <div class="calendar-day">14</div>
+      <div class="events-grid">
+        <div class="glass-panel event-card-feature interactive">
+          <div>
+            <span class="tag">SCHEDULE &amp; DETAILS</span>
+            <strong>行事の日程と内容</strong>
+            <p>学校生活を彩る各種行事の開催日時や目的、具体的な活動内容を分かりやすくまとめています。</p>
+          </div>
         </div>
 
-      </div>
+        <div class="events-side-stack">
+          <div class="glass-panel events-small-card interactive">
+            <h4>行事のスケジュール</h4>
+            <p>年間および月ごとの予定を確認できます。</p>
+          </div>
 
+          <div class="glass-panel events-small-card interactive">
+            <h4>イベント企画</h4>
+            <p>生徒会主催の特別企画の詳細はこちら。</p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="home-bottom">
       <span class="home-more">さらに詳しく</span>
-      <span class="home-bottom-note">EVENTS</span>
     </div>
-
   </a>
 
-
-  <!-- PROGRESS -->
+  <!-- =====================================
+       03 活動の進捗
+  ====================================== -->
 
   <a href="progress.html" class="home-section section-progress">
-
-    <div class="home-top">
-      <span class="home-index">03 / PROGRESS</span>
-    </div>
-
     <div class="home-content">
-
-      <span class="home-kicker">PROGRESS</span>
       <h2 class="home-heading">活動の進捗</h2>
       <p class="home-description">
-        提案や課題の現在の状況を確認できます。
+        寄せられた提案や要望が、現在どのような段階まで進んでいるのか透明性を持って公開します。
       </p>
 
-      <div class="progress-preview">
-
-        <div class="progress-preview-label">
-          PROGRESS TRACK
+      <div class="progress-grid">
+        <div class="glass-panel progress-card interactive">
+          <span class="num">STEP 01</span>
+          <div>
+            <h3>取り組み状況</h3>
+            <p>提案の受付から検討までのプロセスを公開。</p>
+          </div>
         </div>
 
-        <div class="progress-preview-title">
-          取り組みの進行状況
+        <div class="glass-panel progress-card interactive">
+          <span class="num">STEP 02</span>
+          <div>
+            <h3>協議・検討</h3>
+            <p>生徒会や学校側での話し合いの進み具合。</p>
+          </div>
         </div>
 
-        <div class="progress-track">
-          <div class="progress-step done"></div>
-          <div class="progress-step done"></div>
-          <div class="progress-step current"></div>
-          <div class="progress-step"></div>
-          <div class="progress-step"></div>
-          <div class="progress-step"></div>
+        <div class="glass-panel progress-card interactive">
+          <span class="num">STEP 03</span>
+          <div>
+            <h3>対応結果</h3>
+            <p>最終的な決定事項や今後の展開について。</p>
+          </div>
         </div>
-
-        <div class="progress-step-labels">
-          <span>受付</span>
-          <span>協議</span>
-          <span>対応</span>
-          <span>報告</span>
-        </div>
-
       </div>
-
     </div>
 
     <div class="home-bottom">
       <span class="home-more">さらに詳しく</span>
-      <span class="home-bottom-note">PROGRESS</span>
     </div>
-
   </a>
 
+  <!-- =====================================
+       04 提案・署名
+  ====================================== -->
 
-  <!-- PETITIONS -->
-
-  <a href="petitions.html"
-     class="home-section section-petitions"
-     data-feature="petitions">
-
-    <div class="home-top">
-      <span class="home-index">04 / PETITIONS</span>
-    </div>
-
+  <a href="petitions.html" class="home-section section-petitions" data-feature="petitions">
     <div class="home-content">
-
-      <span class="home-kicker">PETITIONS</span>
       <h2 class="home-heading">提案・署名</h2>
       <p class="home-description">
-        学校生活について提案し、賛同することができます。
+        学校生活をより良くするためのアイデアを投稿したり、みんなの提案に賛同の署名を送ることができます。
       </p>
 
-      <div class="petition-preview">
-
-        <span class="petition-label">PETITION</span>
-
-        <div class="petition-title">
-          みんなの意見を、ひとつの提案に。
+      <div class="petitions-grid">
+        <div class="glass-panel petition-main interactive">
+          <h3>新しい提案の投稿と賛同</h3>
+          <p>「こんな活動がしたい」「ここを改善したい」という意見を形にする場所です。ほかの生徒の提案にも賛同できます。</p>
         </div>
 
-        <div class="petition-meter">
-          <span></span>
-        </div>
+        <div class="petition-side-stack">
+          <div class="glass-panel petition-sub-card interactive">
+            <h4>アイデアを投稿する</h4>
+            <p>あなたの意見が学校を動かす第一歩に。</p>
+          </div>
 
-        <div class="petition-numbers">
-          <span>賛同状況</span>
-          <span>提案・署名ページで確認</span>
+          <div class="glass-panel petition-sub-card interactive">
+            <h4>賛同・署名する</h4>
+            <p>共感した提案に賛同の意思を示そう。</p>
+          </div>
         </div>
-
       </div>
-
     </div>
 
     <div class="home-bottom">
       <span class="home-more">さらに詳しく</span>
-      <span class="home-bottom-note">PETITIONS</span>
     </div>
-
   </a>
 
+  <!-- =====================================
+       05 意見・質問
+  ====================================== -->
 
-  <!-- FEEDBACK -->
-
-  <a href="feedback.html"
-     class="home-section section-feedback"
-     data-feature="feedback">
-
-    <div class="home-top">
-      <span class="home-index">05 / FEEDBACK</span>
-    </div>
-
+  <a href="feedback.html" class="home-section section-feedback" data-feature="feedback">
     <div class="home-content">
-
-      <span class="home-kicker">FEEDBACK</span>
       <h2 class="home-heading">意見・質問</h2>
       <p class="home-description">
-        学校生活についての意見や質問を送ることができます。
+        学校生活についての意見や改善してほしいこと、生徒会への質問を気軽に送ることができます。
       </p>
 
-      <div class="feedback-preview">
-
-        <div class="feedback-field">
-          件名
+      <div class="feedback-grid">
+        <div class="glass-panel feedback-card interactive">
+          <h3>意見・アイデアを送る</h3>
+          <p>学校生活で感じた疑問や、より良くするための改善案を生徒会へ直接送信できます。</p>
         </div>
 
-        <div class="feedback-field large">
-          意見・質問を入力
+        <div class="glass-panel feedback-card interactive">
+          <h3>生徒会へ質問する</h3>
+          <p>活動内容や学校生活で分からないことについて、いつでも質問を受け付けています。</p>
         </div>
-
-        <span class="feedback-send">送信する</span>
-
       </div>
-
     </div>
 
     <div class="home-bottom">
       <span class="home-more">さらに詳しく</span>
-      <span class="home-bottom-note">FEEDBACK</span>
     </div>
-
   </a>
 
-
-  <!-- SCHOOL RULES -->
+  <!-- =====================================
+       06 校内のきまり
+  ====================================== -->
 
   <a href="school-rules.html" class="home-section section-rules">
-
-    <div class="home-top">
-      <span class="home-index">06 / SCHOOL RULES</span>
-    </div>
-
     <div class="home-content">
-
-      <span class="home-kicker">SCHOOL RULES</span>
       <h2 class="home-heading">校内のきまり</h2>
       <p class="home-description">
-        教職員の承認を経た校内規定を確認できます。
+        教職員の承認を経た校内規定や、安心して学校生活を送るためのルールを確認できます。
       </p>
 
-      <div class="rules-preview">
-
-        <div class="rule-row">
-          <span>校内生活に関する規定</span>
-          <span class="rule-status">承認済み</span>
+      <div class="rules-grid">
+        <div class="glass-panel rules-main interactive">
+          <h3>校内規定・ルールの確認</h3>
+          <p>身だしなみや学校生活に関するルールを一覧で掲載しています。規程に関する最新の変更情報もこちらから。</p>
         </div>
 
-        <div class="rule-row">
-          <span>学校生活のきまり</span>
-          <span class="rule-status">承認済み</span>
+        <div class="glass-panel rules-side interactive">
+          <h4>正式承認された内容</h4>
+          <p>正規のプロセスを経て承認された信頼性の高いルールを公開しています。</p>
         </div>
-
-        <div class="rule-row">
-          <span>その他の校内規定</span>
-          <span class="rule-status">一覧を見る</span>
-        </div>
-
       </div>
-
     </div>
 
     <div class="home-bottom">
       <span class="home-more">さらに詳しく</span>
-      <span class="home-bottom-note">SCHOOL RULES</span>
     </div>
-
   </a>
 
 </main>
@@ -938,7 +858,6 @@
 
 <script type="module">
   import { initCommonLayout } from './js/common.js';
-
   await initCommonLayout('index.html');
 </script>
 
