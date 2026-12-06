@@ -206,16 +206,30 @@
       width: 100%;
     }
 
-    .intro-lead {
-      max-width: 850px;
-      margin: 0;
-      font-size: clamp(20px, 2.4vw, 30px);
-      line-height: 1.9;
-      font-weight: 500;
-      letter-spacing: 0.015em;
-      color: #555d6b;
-    }
+.intro-lead {
+  max-width: 1050px;
+  margin: 0;
+  font-size: clamp(20px, 2.4vw, 30px);
+  line-height: 1.9;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  color: #555d6b;
+}
 
+.intro-title {
+  display: inline-block;
+  font-size: clamp(24px, 2.7vw, 34px);
+  font-weight: 750;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: #30343d;
+}
+
+@media (max-width: 900px) {
+  .intro-title {
+    white-space: normal;
+  }
+}
     /* 各セクションを紹介部分より前面に配置 */
 
     .home-section:not(.home-intro) {
@@ -634,8 +648,9 @@
     <div class="home-content">
       <div class="intro-inner">
         <p class="intro-lead">
-          長崎市立橘中学校の生徒会ウェブサイト「Council」へようこそ。<br>生徒の皆さんや保護者の方に向けて、お知らせや行事予定、日々の取り組みの進捗をお届けします。
-        </p>
+  <span class="intro-title">長崎市立橘中学校の生徒会ウェブサイト「Council」へようこそ。</span><br>
+  生徒の皆さんや保護者の方に向けて、お知らせや行事予定、日々の取り組みの進捗をお届けします。
+</p>
       </div>
     </div>
   </section>
