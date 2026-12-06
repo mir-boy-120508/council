@@ -6,7 +6,7 @@
   <title>お知らせ | 橘中学校 生徒会公式プラットフォーム</title>
   <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body data-page="newsroom">
   <header id="site-header"></header>
 
   <main>
@@ -58,82 +58,62 @@
   <footer id="site-footer"></footer>
 
   <script type="module">
-    import { initCommonLayout, escapeHtml, formatMultiline } from './js/common.js';
-    import { store } from './js/store.js';
-
+import { initCommonLayout, escapeHtml, formatMultiline } from './js/common.js';
+    import { Backend, formatDate } from './js/firebase-service.js';
     await initCommonLayout('newsroom.html');
 
     let currentCategory = 'all';
+    let newsItems = [];
     const container = document.getElementById('news-list-container');
     const searchInput = document.getElementById('news-search');
     const modal = document.getElementById('article-modal');
 
     function render() {
-      const q = (searchInput.value || '').trim().toLowerCase();
-      let list = store.getPublishedNews();
-      if (currentCategory !== 'all') list = list.filter(n => n.category === currentCategory);
-      if (q) list = list.filter(n => n.title.toLowerCase().includes(q) || (n.summary || n.body || '').toLowerCase().includes(q));
-
+      const q = (searchInput.value || '').trim().toLocaleLowerCase('ja');
+      let list = newsItems;
+      if (currentCategory !== 'all') list = list.filter(item => item.category === currentCategory);
+      if (q) list = list.filter(item => `${item.title || ''} ${item.summary || ''} ${item.body || ''}`.toLocaleLowerCase('ja').includes(q));
       if (!list.length) {
-        container.innerHTML = `
-          <div class="empty-notice">
-            <p class="empty-notice-title">該当するお知らせはありません</p>
-            <p class="empty-notice-desc">条件を変更するか、生徒会からの新しい発表が公開されるまでお待ちください。</p>
-          </div>
-        `;
+        container.innerHTML = `<div class="empty-notice"><p class="empty-notice-title">該当するお知らせはありません</p><p class="empty-notice-desc">条件を変更するか、生徒会からの新しい発表が公開されるまでお待ちください。</p></div>`;
         return;
       }
-
-      container.innerHTML = `
-        <div class="editorial-list">
-          ${list.map(n => `
-            <article class="editorial-row is-clickable" data-open-id="${n.id}" tabindex="0" role="button">
-              <div class="editorial-meta">
-                <span>${escapeHtml(n.publishedAt)}</span>
-                <span>${escapeHtml(n.category)}</span>
-              </div>
-              <div>
-                <h2 class="editorial-title">${escapeHtml(n.title)}</h2>
-                <p class="editorial-excerpt">${escapeHtml(n.summary)}</p>
-              </div>
-              <span class="editorial-arrow">全文を読む →</span>
-            </article>
-          `).join('')}
-        </div>
-      `;
-
+      container.innerHTML = `<div class="editorial-list">${list.map(item => `
+        <article class="editorial-row is-clickable" data-open-id="${escapeHtml(item.id)}" tabindex="0" role="button" aria-label="${escapeHtml(item.title)}を読む">
+          <div class="editorial-meta"><span>${escapeHtml(formatDate(item.publishedAt))}</span><span>${escapeHtml(item.category || 'お知らせ')}</span></div>
+          <div><h2 class="editorial-title">${escapeHtml(item.title)}</h2><p class="editorial-excerpt">${escapeHtml(item.summary || '')}</p></div>
+          <span class="editorial-arrow">全文を読む →</span>
+        </article>`).join('')}</div>`;
       container.querySelectorAll('[data-open-id]').forEach(row => {
         const open = () => {
-          const item = store.getPublishedNews().find(n => n.id === row.dataset.openId);
+          const item = newsItems.find(entry => entry.id === row.dataset.openId);
           if (!item) return;
           document.getElementById('modal-body-content').innerHTML = `
-            <div class="eyebrow">${escapeHtml(item.publishedAt)} · ${escapeHtml(item.category)}</div>
-            <h2 id="modal-title" style="font-size:1.5rem;line-height:1.35;margin:0 0 20px;">${escapeHtml(item.title)}</h2>
-            <div style="font-size:1rem;line-height:1.95;color:var(--text-primary);">${formatMultiline(item.body)}</div>
-            <div style="margin-top:28px;padding-top:16px;border-top:1px solid var(--hairline);font-size:0.8125rem;color:var(--text-secondary);">発信：${escapeHtml(item.authorName || '生徒会執行部')}</div>
-          `;
+            <div class="eyebrow">${escapeHtml(formatDate(item.publishedAt))} · ${escapeHtml(item.category || 'お知らせ')}</div>
+            <h2 id="modal-title" class="article-modal-title">${escapeHtml(item.title)}</h2>
+            <div class="article-modal-body">${formatMultiline(item.body || item.summary || '')}</div>
+            <div class="article-modal-author">発信：生徒会執行部</div>`;
           modal.classList.add('open');
+          document.getElementById('modal-close-btn').focus();
         };
         row.addEventListener('click', open);
-        row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+        row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } });
       });
     }
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentCategory = btn.dataset.cat;
-        render();
-      });
-    });
-
+    document.querySelectorAll('.tab-btn').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(item => item.classList.remove('active'));
+      button.classList.add('active'); currentCategory = button.dataset.cat; render();
+    }));
     searchInput.addEventListener('input', render);
     document.getElementById('modal-close-btn').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.remove('open'); });
+    modal.addEventListener('click', event => { if (event.target === modal) modal.classList.remove('open'); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') modal.classList.remove('open'); });
 
-    render();
+    try { newsItems = await Backend.getPublishedNews(); render(); }
+    catch (error) {
+      console.error('お知らせの取得に失敗しました。', error);
+      container.innerHTML = `<div class="inline-notice is-warning">お知らせを読み込めませんでした。通信状態をご確認のうえ、ページを再読み込みしてください。</div>`;
+    }
   </script>
 </body>
 </html>

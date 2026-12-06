@@ -6,7 +6,7 @@
   <title>イベント | 橘中学校 生徒会公式プラットフォーム</title>
   <link rel="stylesheet" href="css/site.css">
 </head>
-<body class="theme-dark">
+<body data-page="events">
   <header id="site-header"></header>
 
   <main>
@@ -43,55 +43,35 @@
   <footer id="site-footer"></footer>
 
   <script type="module">
-    import { initCommonLayout, escapeHtml, statusDot } from './js/common.js';
-    import { store } from './js/store.js';
-
+import { initCommonLayout, escapeHtml, statusDot } from './js/common.js';
+    import { Backend, formatDateTime, formatDate } from './js/firebase-service.js';
     await initCommonLayout('events.html');
 
-    const events = store.getState().events;
-    const upcoming = events.filter(e => ['upcoming', 'ongoing'].includes(e.status));
-    const past = events.filter(e => !['upcoming', 'ongoing', 'draft'].includes(e.status));
-
-    document.getElementById('upcoming-events').innerHTML = upcoming.length ? upcoming.map(ev => `
-      <article class="event-feature">
-        <div class="progress-meta-row">
-          ${statusDot('開催予定', 'accent')}
-          <span>${escapeHtml(ev.startAt ? new Date(ev.startAt).toLocaleString('ja-JP') : ev.date || '')}</span>
-          <span>会場：${escapeHtml(ev.location)}</span>
-        </div>
-        <h3 style="font-size:1.375rem;margin:0 0 10px;">${escapeHtml(ev.title)}</h3>
-        <p class="editorial-excerpt">${escapeHtml(ev.description || ev.summary || '')}</p>
-        ${(ev.archiveNote || ev.notes) ? `<p style="font-size:0.875rem;color:var(--text-secondary);margin:14px 0 0;">参加案内：${escapeHtml(ev.archiveNote || ev.notes)}</p>` : ''}
-      </article>
-    `).join('') : `
-      <div class="empty-notice">
-        <p class="empty-notice-title">現在予定されているイベントはありません</p>
-        <p class="empty-notice-desc">次回の生徒総会や対話企画が決まり次第、こちらに掲載します。</p>
-      </div>
-    `;
-
-    document.getElementById('past-events').innerHTML = past.length ? `
-      <div class="editorial-list">
-        ${past.map(ev => `
-          <article class="editorial-row">
-            <div class="editorial-meta">
-              <span>${escapeHtml(ev.startAt ? new Date(ev.startAt).toLocaleDateString('ja-JP') : ev.date || '')}</span>
-              <span>${escapeHtml(ev.location)}</span>
-            </div>
-            <div>
-              <h3 class="editorial-title">${escapeHtml(ev.title)}</h3>
-              <p class="editorial-excerpt">${escapeHtml(ev.description || ev.summary || '')}</p>
-              ${(ev.archiveNote || ev.notes) ? `<p style="font-size:0.875rem;color:var(--text-secondary);margin:8px 0 0;">実施報告：${escapeHtml(ev.archiveNote || ev.notes)}</p>` : ''}
-            </div>
-            <span></span>
-          </article>
-        `).join('')}
-      </div>
-    ` : `
-      <div class="empty-notice">
-        <p class="empty-notice-title">過去のイベント記録はまだありません</p>
-      </div>
-    `;
+    const upcomingEl = document.getElementById('upcoming-events');
+    const pastEl = document.getElementById('past-events');
+    function renderEmpty(target, title, desc = '') {
+      target.innerHTML = `<div class="empty-notice"><p class="empty-notice-title">${escapeHtml(title)}</p>${desc ? `<p class="empty-notice-desc">${escapeHtml(desc)}</p>` : ''}</div>`;
+    }
+    try {
+      const events = await Backend.getPublishedEvents();
+      const now = Date.now();
+      const upcoming = events.filter(item => ['upcoming', 'ongoing'].includes(item.status) || (item.startAt && new Date(item.startAt).getTime() >= now));
+      const past = events.filter(item => !upcoming.includes(item));
+      upcomingEl.innerHTML = upcoming.length ? upcoming.map(item => `
+        <article class="event-feature">
+          <div class="progress-meta-row">${statusDot(item.status === 'ongoing' ? '開催中' : '開催予定', 'accent')}<span>${escapeHtml(formatDateTime(item.startAt || item.date))}</span><span>会場：${escapeHtml(item.location || '未定')}</span></div>
+          <h3>${escapeHtml(item.title)}</h3><p class="editorial-excerpt">${escapeHtml(item.description || item.summary || '')}</p>
+          ${(item.archiveNote || item.notes) ? `<p class="event-extra">参加案内：${escapeHtml(item.archiveNote || item.notes)}</p>` : ''}
+        </article>`).join('') : (renderEmpty(upcomingEl, '現在予定されているイベントはありません', '次回の生徒総会や対話企画が決まり次第、こちらに掲載します。'), '');
+      pastEl.innerHTML = past.length ? `<div class="editorial-list">${past.map(item => `
+        <article class="editorial-row"><div class="editorial-meta"><span>${escapeHtml(formatDate(item.startAt || item.date))}</span><span>${escapeHtml(item.location || '')}</span></div>
+        <div><h3 class="editorial-title">${escapeHtml(item.title)}</h3><p class="editorial-excerpt">${escapeHtml(item.description || item.summary || '')}</p>
+        ${(item.archiveNote || item.notes) ? `<p class="event-extra">実施報告：${escapeHtml(item.archiveNote || item.notes)}</p>` : ''}</div><span></span></article>`).join('')}</div>` : renderEmpty(pastEl, '過去のイベント記録はまだありません');
+    } catch (error) {
+      console.error('イベントの取得に失敗しました。', error);
+      renderEmpty(upcomingEl, 'イベントを読み込めませんでした', '通信状態をご確認のうえ、ページを再読み込みしてください。');
+      pastEl.innerHTML = '';
+    }
   </script>
 </body>
 </html>

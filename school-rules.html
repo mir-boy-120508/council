@@ -6,7 +6,7 @@
   <title>校内のきまり | 橘中学校 生徒会公式プラットフォーム</title>
   <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body data-page="school-rules">
   <header id="site-header"></header>
 
   <main>
@@ -51,57 +51,36 @@
   <footer id="site-footer"></footer>
 
   <script type="module">
-    import { initCommonLayout, escapeHtml, formatMultiline, statusDot } from './js/common.js';
-    import { store } from './js/store.js';
-
+import { initCommonLayout, escapeHtml, formatMultiline, statusDot } from './js/common.js';
+    import { Backend, formatDate } from './js/firebase-service.js';
     await initCommonLayout('school-rules.html');
 
-    let activeCat = 'all';
+    let activeCategory = 'all';
+    let rules = [];
     const container = document.getElementById('rules-container');
     const searchInput = document.getElementById('rule-search');
-
     function render() {
-      const q = (searchInput.value || '').trim().toLowerCase();
-      let list = store.getApprovedRules();
-      if (activeCat !== 'all') list = list.filter(r => r.category === activeCat);
-      if (q) list = list.filter(r => r.title.toLowerCase().includes(q) || r.body.toLowerCase().includes(q));
-
+      const term = (searchInput.value || '').trim().toLocaleLowerCase('ja');
+      let list = rules;
+      if (activeCategory !== 'all') list = list.filter(rule => rule.category === activeCategory);
+      if (term) list = list.filter(rule => `${rule.title || ''} ${rule.body || rule.content || ''}`.toLocaleLowerCase('ja').includes(term));
       if (!list.length) {
-        container.innerHTML = `
-          <div class="empty-notice">
-            <p class="empty-notice-title">表示できる承認済みの規定はありません</p>
-            <p class="empty-notice-desc">教職員の承認が完了した規定が公開されるとここに表示されます。</p>
-          </div>
-        `;
+        container.innerHTML = `<div class="empty-notice"><p class="empty-notice-title">表示できる承認済みの規定はありません</p><p class="empty-notice-desc">教職員の承認が完了した規定が公開されるとここに表示されます。</p></div>`;
         return;
       }
-
-      container.innerHTML = list.map(r => `
-        <article class="progress-item">
-          <div class="progress-meta-row">
-            ${statusDot(r.approvedBy || '承認済', 'active')}
-            <span>${escapeHtml(r.category)}</span>
-            ${r.approvedAt ? `<span>承認日 ${escapeHtml(r.approvedAt)}</span>` : ''}
-          </div>
-          <h2>${escapeHtml(r.title)}</h2>
-          <p class="editorial-excerpt" style="margin-bottom:18px;">${escapeHtml(r.summary)}</p>
-          <div class="progress-note">
-            <p>${formatMultiline(r.body)}</p>
-          </div>
-        </article>
-      `).join('');
+      container.innerHTML = list.map(rule => `<article class="progress-item">
+        <div class="progress-meta-row">${statusDot('承認済み', 'active')}<span>${escapeHtml(rule.category || '校内規定')}</span>${rule.approvedAt ? `<span>承認日 ${escapeHtml(formatDate(rule.approvedAt))}</span>` : ''}</div>
+        <h2>${escapeHtml(rule.title)}</h2>${rule.summary ? `<p class="editorial-excerpt rule-summary">${escapeHtml(rule.summary)}</p>` : ''}
+        <div class="progress-note"><p>${formatMultiline(rule.body || rule.content || '')}</p></div>
+      </article>`).join('');
     }
-
-    document.querySelectorAll('#rule-tabs .tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#rule-tabs .tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeCat = btn.dataset.rcat;
-        render();
-      });
-    });
+    document.querySelectorAll('#rule-tabs .tab-btn').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('#rule-tabs .tab-btn').forEach(item => item.classList.remove('active'));
+      button.classList.add('active'); activeCategory = button.dataset.rcat; render();
+    }));
     searchInput.addEventListener('input', render);
-    render();
+    try { rules = await Backend.getApprovedSchoolRules(); render(); }
+    catch (error) { console.error('校内規定の取得に失敗しました。', error); container.innerHTML = `<div class="inline-notice is-warning">校内のきまりを読み込めませんでした。ページを再読み込みしてください。</div>`; }
   </script>
 </body>
 </html>

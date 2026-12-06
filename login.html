@@ -2,31 +2,81 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ログイン | Countil</title><link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/admin.css">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>ログイン | Council</title>
+  <link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/admin.css">
 </head>
-<body class="countil-login">
+<body class="council-login" data-page="login">
   <header class="login-header"><a href="index.html" class="brand"><span>橘中学校</span><span class="brand-sub">生徒会</span></a><a href="index.html" class="login-back">サイトへ戻る</a></header>
   <main class="login-main"><section class="login-card">
-    <span class="eyebrow">COUNTIL ACCOUNT</span><h1>ログイン</h1><p class="page-lead">登録済みアカウントでログインしてください。</p>
+    <span class="eyebrow">COUNCIL ACCOUNT</span><h1>ログイン</h1><p class="page-lead">学校から発行されたアカウントでログインしてください。</p>
     <form id="login-form">
       <div class="field"><label class="field-label" for="email">メールアドレス</label><input class="field-control" id="email" type="email" autocomplete="username" required></div>
       <div class="field"><label class="field-label" for="password">パスワード</label><input class="field-control" id="password" type="password" autocomplete="current-password" required></div>
       <button class="btn btn-primary login-submit" type="submit">ログイン</button>
     </form><p id="login-message" class="inline-notice" role="status" hidden></p>
-    <p class="login-note">アカウント登録は管理者が行います。ログインできない場合は生徒会または顧問教職員へお問い合わせください。</p>
+    <p class="login-note">アカウント登録は学校側の管理者が行います。ログインできない場合は生徒会または顧問教職員へお問い合わせください。</p>
   </section></main>
   <footer class="login-footer">橘中学校 生徒会公式プラットフォーム</footer>
   <script type="module">
     import { auth, authPersistence } from './js/firebase.js';
-    import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+    import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
     import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
     import { db } from './js/firebase.js';
-    import { store } from './js/store.js';
-    const form=document.getElementById('login-form'), message=document.getElementById('login-message'), button=form.querySelector('button');
-    function show(text,kind='warning'){message.hidden=false;message.textContent=text;message.className='inline-notice '+(kind==='success'?'is-success':'is-warning');}
-    function errorText(code){return ({'auth/invalid-credential':'メールアドレスまたはパスワードが正しくありません。','auth/user-not-found':'アカウントが見つかりません。','auth/wrong-password':'パスワードが正しくありません。','auth/too-many-requests':'試行回数が多いため、一時的に制限されています。時間をおいてください。','auth/invalid-email':'メールアドレスの形式をご確認ください。','auth/network-request-failed':'通信に失敗しました。ネットワークをご確認ください。'})[code]|| 'ログインできませんでした。入力内容と接続を確認してください。';}
+    import { setCurrentUserProfile } from './js/auth.js';
+
+    const form = document.getElementById('login-form');
+    const message = document.getElementById('login-message');
+    const button = form.querySelector('button');
+    let redirecting = false;
+    function show(text, kind = 'warning') {
+      message.hidden = false; message.textContent = text;
+      message.className = `inline-notice ${kind === 'success' ? 'is-success' : 'is-warning'}`;
+    }
+    function authError(error) {
+      const messages = {
+        'auth/invalid-credential': 'メールアドレスまたはパスワードが正しくありません。',
+        'auth/user-not-found': 'アカウントが見つかりません。',
+        'auth/wrong-password': 'パスワードが正しくありません。',
+        'auth/too-many-requests': '試行回数が多いため、一時的に制限されています。時間をおいてください。',
+        'auth/invalid-email': 'メールアドレスの形式をご確認ください。',
+        'auth/network-request-failed': '通信に失敗しました。ネットワークをご確認ください。'
+      };
+      return messages[error.code] || 'ログインできませんでした。入力内容と接続を確認してください。';
+    }
+    async function routeUser(user) {
+      if (!user || redirecting) return;
+      try {
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        if (!snap.exists() || snap.data().active !== true) {
+          setCurrentUserProfile(null, null);
+          await signOut(auth);
+          show('アカウントが未登録、または停止されています。管理者へお問い合わせください。');
+          return;
+        }
+        const profile = snap.data();
+        setCurrentUserProfile(user, profile);
+        redirecting = true;
+        show('ログインしました。画面を移動します。', 'success');
+        const isStaff = ['admin', 'teacher', 'officer'].includes(profile.role);
+        location.replace(isStaff ? 'admin/index.html' : 'index.html');
+      } catch (error) {
+        console.error(error);
+        show('ログイン状態を確認できませんでした。通信状態とアカウント設定をご確認ください。');
+      }
+    }
     await authPersistence;
-    onAuthStateChanged(auth,async user=>{if(!user)return;try{const snap=await getDoc(doc(db,'users',user.uid));if(!snap.exists()||snap.data().active!==true){await signOut(auth);show('アカウントが未登録、または停止されています。管理者へお問い合わせください。');return;}const profile=snap.data();store.syncFirebaseUser({uid:user.uid,email:user.email,displayName:profile.displayName,role:profile.role,active:profile.active});if(['admin','teacher','officer'].includes(profile.role)){location.replace('admin/index.html');}else{location.replace('index.html');}}catch(e){show('ログイン状態の確認に失敗しました。再度ログインしてください。');console.error(e);}});
-    form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;button.textContent='確認中…';message.hidden=true;try{await signInWithEmailAndPassword(auth,document.getElementById('email').value.trim(),document.getElementById('password').value);show('ログインしました。画面を移動します。','success');}catch(error){show(errorText(error.code));console.error(error);}finally{button.disabled=false;button.textContent='ログイン';}});
+    onAuthStateChanged(auth, routeUser);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      button.disabled = true; button.textContent = '確認中…'; message.hidden = true;
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById('email').value.trim(), document.getElementById('password').value);
+      } catch (error) {
+        show(authError(error)); console.error(error);
+      } finally {
+        if (!redirecting) { button.disabled = false; button.textContent = 'ログイン'; }
+      }
+    });
   </script>
 </body></html>

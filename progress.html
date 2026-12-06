@@ -6,7 +6,7 @@
   <title>活動の進捗 | 橘中学校 生徒会公式プラットフォーム</title>
   <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body data-page="progress">
   <header id="site-header"></header>
 
   <main>
@@ -49,71 +49,45 @@
   <footer id="site-footer"></footer>
 
   <script type="module">
-    import { initCommonLayout, escapeHtml, statusDot } from './js/common.js';
-    import { store, PROGRESS_STAGES } from './js/store.js';
-
+import { initCommonLayout, escapeHtml, statusDot } from './js/common.js';
+    import { Backend, STAGE_LABELS, formatDate } from './js/firebase-service.js';
     await initCommonLayout('progress.html');
 
     let filterStatus = 'all';
+    let items = [];
     const container = document.getElementById('progress-container');
-    const stMap = {
+    const statusMap = {
       not_started: { label: '未着手', tone: 'neutral' },
       in_progress: { label: '対応中', tone: 'accent' },
       completed: { label: '完了', tone: 'active' },
       not_realized: { label: '実現しなかった', tone: 'pending' }
     };
-
     function render() {
-      let list = store.getState().progress;
-      if (filterStatus !== 'all') list = list.filter(p => p.status === filterStatus);
-
+      const list = filterStatus === 'all' ? items : items.filter(item => item.status === filterStatus);
       if (!list.length) {
-        container.innerHTML = `
-          <div class="empty-notice">
-            <p class="empty-notice-title">該当する進捗案件はありません</p>
-            <p class="empty-notice-desc">生徒会定例会議で受理された案件が登録されるとここに表示されます。</p>
-          </div>
-        `;
+        container.innerHTML = `<div class="empty-notice"><p class="empty-notice-title">該当する進捗案件はありません</p><p class="empty-notice-desc">生徒会定例会議で受理された案件が登録されるとここに表示されます。</p></div>`;
         return;
       }
-
-      container.innerHTML = list.map(p => {
-        const st = stMap[p.status] || { label: p.status, tone: 'neutral' };
-        return `
-          <article class="progress-item">
-            <div class="progress-meta-row">
-              ${statusDot(st.label, st.tone)}
-              <span>最終更新 ${escapeHtml(p.updatedAt)}</span>
-            </div>
-            <h2>${escapeHtml(p.title)}</h2>
-            <p class="editorial-excerpt">${escapeHtml(p.description || p.summary || '')}</p>
-            <div class="stage-track" aria-label="6段階の進捗">
-              ${PROGRESS_STAGES.map(s => {
-                const cls = s.id < p.currentStage ? 'is-done' : (s.id === p.currentStage ? 'is-current' : '');
-                return `<div class="stage-step ${cls}"><span class="stage-num">段階 ${s.id}</span>${s.name}</div>`;
-              }).join('')}
-            </div>
-            ${(p.explanation || (p.resultReason || p.outcomeReason)) ? `
-              <div class="progress-note">
-                ${p.explanation ? `<p><strong>生徒会からの説明：</strong>${escapeHtml(p.explanation)}</p>` : ''}
-                ${(p.resultReason || p.outcomeReason) ? `<p><strong>結果・理由：</strong>${escapeHtml((p.resultReason || p.outcomeReason))}</p>` : ''}
-              </div>
-            ` : ''}
-          </article>
-        `;
+      container.innerHTML = list.map(item => {
+        const current = Math.max(1, Math.min(6, Number(item.currentStage || 1)));
+        const status = statusMap[item.status] || { label: '状況確認中', tone: 'neutral' };
+        return `<article class="progress-item">
+          <div class="progress-meta-row">${statusDot(status.label, status.tone)}<span>最終更新 ${escapeHtml(formatDate(item.updatedAt))}</span></div>
+          <h2>${escapeHtml(item.title)}</h2><p class="editorial-excerpt">${escapeHtml(item.description || item.summary || '')}</p>
+          <div class="stage-track" aria-label="6段階の進捗">${STAGE_LABELS.map((label, index) => {
+            const stage = index + 1; const cls = stage < current ? 'is-done' : stage === current ? 'is-current' : '';
+            return `<div class="stage-step ${cls}"><span class="stage-num">段階 ${stage}</span>${escapeHtml(label.replace(/^\d+\.\s*/, ''))}</div>`;
+          }).join('')}</div>
+          ${(item.explanation || item.outcomeReason || item.resultReason) ? `<div class="progress-note">${item.explanation ? `<p><strong>生徒会からの説明：</strong>${escapeHtml(item.explanation)}</p>` : ''}${item.outcomeReason || item.resultReason ? `<p><strong>結果・理由：</strong>${escapeHtml(item.outcomeReason || item.resultReason)}</p>` : ''}</div>` : ''}
+        </article>`;
       }).join('');
     }
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        filterStatus = btn.dataset.st;
-        render();
-      });
-    });
-
-    render();
+    document.querySelectorAll('.tab-btn').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(item => item.classList.remove('active'));
+      button.classList.add('active'); filterStatus = button.dataset.st; render();
+    }));
+    try { items = await Backend.getPublicProgress(); render(); }
+    catch (error) { console.error('進捗の取得に失敗しました。', error); container.innerHTML = `<div class="inline-notice is-warning">活動の進捗を読み込めませんでした。ページを再読み込みしてください。</div>`; }
   </script>
 </body>
 </html>

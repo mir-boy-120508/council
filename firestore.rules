@@ -1,86 +1,217 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isSignedIn() {
+
+    function signedIn() {
       return request.auth != null;
     }
-    function userDoc() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
     }
-    function isActiveUser() {
-      return isSignedIn() && userDoc().active == true;
+
+    function hasProfile() {
+      return signedIn() && exists(userPath(request.auth.uid));
     }
+
+    function activeUser() {
+      return hasProfile() && get(userPath(request.auth.uid)).data.active == true;
+    }
+
+    function userRole() {
+      return activeUser() ? get(userPath(request.auth.uid)).data.role : '';
+    }
+
     function hasRole(roles) {
-      return isActiveUser() && (userDoc().role in roles);
+      return activeUser() && userRole() in roles;
     }
 
+    function isOfficer() {
+      return hasRole(['officer', 'teacher', 'admin']);
+    }
+
+    function isTeacher() {
+      return hasRole(['teacher', 'admin']);
+    }
+
+    function isAdmin() {
+      return hasRole(['admin']);
+    }
+
+    function siteControlPath() {
+      return /databases/$(database)/documents/systemSettings/siteControl;
+    }
+
+    function featureEnabled(featureId) {
+      return !exists(siteControlPath())
+        ? !(featureId in ['petitions', 'feedback'])
+        : get(siteControlPath()).data.get('features', {}).get(
+            featureId, !(featureId in ['petitions', 'feedback'])
+          ) == true;
+    }
+
+    function accessControlPath() {
+      return /databases/$(database)/documents/systemSettings/accessControl;
+    }
+
+    function minutesFromTimeText(timeText) {
+      let parts = timeText.split(':');
+      return int(parts[0]) * 60 + int(parts[1]);
+    }
+
+    // Public Firestore reads follow the same timetable as the site and callables.
+    // request.time is UTC; adding nine hours makes the comparison Japan Standard Time.
+    function studentSiteOpen() {
+      let config = exists(accessControlPath()) ? get(accessControlPath()).data : {};
+      let japanNow = request.time + duration.value(9, 'h');
+      let minuteOfDay = japanNow.hours() * 60 + japanNow.minutes();
+      let weekday = japanNow.dayOfWeek(); // 1=Monday ... 7=Sunday
+      let morning = minutesFromTimeText(config.get('morningStart', '08:15'));
+      let lunchStart = minutesFromTimeText(config.get('lunchStart', '13:15'));
+      let lunchEnd = minutesFromTimeText(config.get('lunchEnd', '13:55'));
+      let afterSchool = minutesFromTimeText(config.get('afterSchoolStart', '16:00'));
+      return config.get('enabled', true) == false
+        || config.get('emergencyOverride', false) == true
+        || (config.get('weekdaysOnly', true) == true && weekday >= 6)
+        || minuteOfDay < morning
+        || (minuteOfDay >= lunchStart && minuteOfDay < lunchEnd)
+        || minuteOfDay >= afterSchool;
+    }
+
+    function validTimestamp(value) {
+      return value == request.time;
+    }
+
+    // User profiles: users can create only their own inactive student record.
     match /users/{uid} {
-      allow read: if isSignedIn() && (request.auth.uid == uid || hasRole(['teacher', 'admin']));
-      allow create, update: if hasRole(['teacher', 'admin']);
-      allow delete: if hasRole(['admin']);
+      allow get: if (signedIn() && request.auth.uid == uid) || isTeacher();
+      allow list: if isTeacher();
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'active', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'active', 'createdAt', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.displayName is string
+        && request.resource.data.role == 'student'
+        && request.resource.data.active == false
+        && validTimestamp(request.resource.data.createdAt)
+        && validTimestamp(request.resource.data.updatedAt);
+
+      allow update: if isAdmin()
+        || (hasRole(['teacher'])
+          && resource.data.role in ['student', 'officer']
+          && request.resource.data.role in ['student', 'officer']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'active', 'updatedAt'])
+          && validTimestamp(request.resource.data.updatedAt))
+        || (signedIn()
+          && request.auth.uid == uid
+          && activeUser()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          && request.resource.data.displayName is string
+          && validTimestamp(request.resource.data.updatedAt));
+      allow delete: if isAdmin();
     }
 
+    // Publicly readable announcements and events; drafts remain staff-only.
     match /news/{newsId} {
-      allow read: if resource.data.status == 'published' || hasRole(['officer', 'teacher', 'admin']);
-      allow create, update, delete: if hasRole(['officer', 'teacher', 'admin']);
+      allow read: if isOfficer() || (studentSiteOpen() && resource.data.status == 'published' && featureEnabled('news'));
+      allow create: if isOfficer()
+        && request.resource.data.title is string
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.status in ['draft', 'published'];
+      allow update: if isOfficer();
+      allow delete: if isTeacher();
     }
 
     match /events/{eventId} {
-      allow read: if resource.data.published == true || hasRole(['officer', 'teacher', 'admin']);
-      allow create, update, delete: if hasRole(['officer', 'teacher', 'admin']);
+      allow read: if isOfficer() || (studentSiteOpen() && resource.data.published == true && featureEnabled('events'));
+      allow create: if isOfficer()
+        && request.resource.data.title is string
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.published == false;
+      allow update: if isOfficer();
+      allow delete: if isTeacher();
     }
 
     match /progress/{progressId} {
-      allow read: if resource.data.published == true || hasRole(['officer', 'teacher', 'admin']);
-      allow create, update, delete: if hasRole(['officer', 'teacher', 'admin']);
-    }
-
-    match /petitions/{petitionId} {
-      allow read: if resource.data.published == true || hasRole(['officer', 'teacher', 'admin']);
-      allow create: if isActiveUser()
-        && request.resource.data.proposerUid == request.auth.uid
-        && request.resource.data.signatureCount == 0
-        && request.resource.data.published == false;
-      allow update: if hasRole(['officer', 'teacher', 'admin'])
-        || (isActiveUser()
-            && resource.data.published == true
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['signatureCount', 'updatedAt'])
-            && request.resource.data.signatureCount == resource.data.signatureCount + 1);
-      allow delete: if hasRole(['teacher', 'admin']);
-    }
-
-    match /signatures/{sigId} {
-      allow read: if isSignedIn() && (resource.data.userUid == request.auth.uid || hasRole(['officer', 'teacher', 'admin']));
-      allow create: if isActiveUser()
-        && sigId == request.resource.data.petitionId + '_' + request.auth.uid
-        && request.resource.data.userUid == request.auth.uid
-        && !exists(/databases/$(database)/documents/signatures/$(sigId));
-      allow update, delete: if false;
-    }
-
-    match /feedback/{feedbackId} {
-      allow create: if isActiveUser() && request.resource.data.senderUid == request.auth.uid;
-      allow read, update: if hasRole(['officer', 'teacher', 'admin']);
-      allow delete: if hasRole(['teacher', 'admin']);
+      allow read: if isOfficer() || (studentSiteOpen() && resource.data.published == true && featureEnabled('progress'));
+      allow create: if isOfficer()
+        && request.resource.data.title is string
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.published is bool;
+      allow update: if isOfficer();
+      allow delete: if isTeacher();
     }
 
     match /schoolRules/{ruleId} {
-      allow read: if resource.data.status == 'approved' || hasRole(['officer', 'teacher', 'admin']);
-      allow create: if hasRole(['officer', 'teacher', 'admin']) && request.resource.data.status != 'approved';
-      allow update: if hasRole(['teacher', 'admin'])
-        || (hasRole(['officer']) && request.resource.data.status != 'approved' && resource.data.status != 'approved');
-      allow delete: if hasRole(['teacher', 'admin']);
+      allow read: if isOfficer() || (studentSiteOpen() && resource.data.status == 'approved' && featureEnabled('schoolRules'));
+      allow create: if isOfficer()
+        && request.resource.data.title is string
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.status == 'pending_approval';
+      allow update: if isTeacher()
+        || (hasRole(['officer'])
+          && resource.data.status != 'approved'
+          && request.resource.data.status == 'pending_approval'
+          && request.resource.data.authorUid == resource.data.authorUid);
+      allow delete: if isTeacher();
+    }
+
+    // Petitions and feedback are created only by callable Cloud Functions.
+    match /petitions/{petitionId} {
+      allow read: if isOfficer() || (studentSiteOpen() && resource.data.published == true && featureEnabled('petitions'));
+      allow create: if false;
+      allow update: if isOfficer()
+        && request.resource.data.proposerUid == resource.data.proposerUid
+        && request.resource.data.signatureCount == resource.data.signatureCount
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['published', 'councilResponse', 'updatedAt']);
+      allow delete: if isTeacher();
+
+      match /signatures/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid;
+        allow list: if false;
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /feedback/{feedbackId} {
+      // Feedback is private: officer, teacher, and admin only.
+      allow read: if isOfficer();
+      allow create: if false;
+      allow update: if isOfficer()
+        && request.resource.data.senderUid == resource.data.senderUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+      allow delete: if isTeacher();
     }
 
     match /auditLogs/{logId} {
-      allow create: if hasRole(['officer', 'teacher', 'admin']);
-      allow read: if hasRole(['teacher', 'admin']);
+      allow read: if isTeacher();
+      allow create: if isOfficer()
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.action is string
+        && request.resource.data.targetType is string
+        && validTimestamp(request.resource.data.timestamp);
       allow update, delete: if false;
     }
 
+    // Only these two system settings are exposed to public pages.
     match /systemSettings/{settingId} {
-      allow read: if true;
-      allow write: if hasRole(['teacher', 'admin']);
+      allow get: if settingId in ['siteControl', 'accessControl'] || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isTeacher()
+        && settingId in ['siteControl', 'accessControl'];
+      allow delete: if isAdmin();
+    }
+
+    match /roles/{roleId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

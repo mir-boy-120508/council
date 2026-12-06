@@ -6,7 +6,7 @@
   <title>意見・質問 | 橘中学校 生徒会公式プラットフォーム</title>
   <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body data-page="feedback">
   <header id="site-header"></header>
 
   <main>
@@ -56,7 +56,7 @@
         <div class="split-3" style="margin-top:56px;">
           <div class="split-col">
             <h3>1. 非公開で確認</h3>
-            <p>送信された意見は公開ページには載らず、生徒会執行部と顧問教職員のみが閲覧します。</p>
+            <p>送信された意見は公開ページには載らず、生徒会役員・教職員・管理者のみが閲覧します。</p>
           </div>
           <div class="split-col">
             <h3>2. 整理と議題化</h3>
@@ -74,43 +74,46 @@
   <footer id="site-footer"></footer>
 
   <script type="module">
-    import { initCommonLayout, escapeHtml, showToast } from './js/common.js';
-    import { store } from './js/store.js';
+import { initCommonLayout, escapeHtml, showToast } from './js/common.js';
+    import { Backend } from './js/firebase-service.js';
     import { getCurrentUser } from './js/auth.js';
+    import { getSiteSettings } from './js/core/site-control.js';
     import { evaluateAccessPolicy } from './js/access-control.js';
-
     await initCommonLayout('feedback.html');
 
     const user = getCurrentUser();
-    const policy = evaluateAccessPolicy(store.getState().accessControl, user?.role || 'guest');
+    const policy = evaluateAccessPolicy(getSiteSettings().access, user?.role || 'guest');
     const gateEl = document.getElementById('feedback-gate-notice');
+    const form = document.getElementById('form-feedback');
     const submitBtn = document.getElementById('fb-submit-btn');
-
     if (!user) {
-      gateEl.innerHTML = `<div class="inline-notice is-accent">なりすまし防止のため、送信には<a href="login.html" style="color:var(--accent);font-weight:600;text-decoration:underline;">ログイン</a>が必要です。</div>`;
+      gateEl.innerHTML = `<div class="inline-notice is-accent">送信には<a href="login.html" class="inline-link">学校アカウントでのログイン</a>が必要です。</div>`;
       submitBtn.disabled = true;
     } else if (policy.restricted) {
       gateEl.innerHTML = `<div class="inline-notice is-warning">${escapeHtml(policy.reason)}</div>`;
       submitBtn.disabled = true;
     }
 
-    document.getElementById('form-feedback').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!user || policy.restricted) return;
-      const fd = new FormData(e.target);
-      store.submitFeedback({
-        category: fd.get('category'),
-        content: fd.get('message'),
-        wantsReply: fd.get('wantsReply') === 'on'
-      }, user);
-      e.target.reset();
-      showToast('意見・質問を送信しました。');
-      document.getElementById('fb-complete-msg').innerHTML = `
-        <div class="inline-notice is-success">
-          <strong>送信を受け付けました。</strong><br>
-          生徒会執行部にて内容を確認のうえ、今後の定例会議で検討いたします。
-        </div>
-      `;
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!user || policy.restricted || submitBtn.disabled) return;
+      const data = new FormData(form);
+      const content = String(data.get('message') || '').trim();
+      if (content.length < 8) { showToast('内容は8文字以上で入力してください。'); return; }
+      submitBtn.disabled = true; submitBtn.textContent = '送信中…';
+      try {
+        await Backend.submitFeedback({ category: data.get('category'), content, wantsReply: data.get('wantsReply') === 'on' });
+        form.reset();
+        document.getElementById('fb-complete-msg').innerHTML = `<div class="inline-notice is-success"><strong>送信を受け付けました。</strong><p>内容は公開されず、生徒会役員・教職員・管理者が確認します。</p></div>`;
+        showToast('意見・質問を送信しました。');
+      } catch (error) {
+        console.error('フィードバック送信に失敗しました。', error);
+        const message = error?.code === 'functions/failed-precondition' ? error.message : '送信できませんでした。利用時間・機能公開設定・通信状態をご確認ください。';
+        gateEl.innerHTML = `<div class="inline-notice is-warning">${escapeHtml(message)}</div>`;
+      } finally {
+        submitBtn.disabled = false; submitBtn.textContent = '送信する';
+        if (!user || policy.restricted) submitBtn.disabled = true;
+      }
     });
   </script>
 </body>

@@ -6,7 +6,7 @@
   <title>提案・署名 | 橘中学校 生徒会公式プラットフォーム</title>
   <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body data-page="petitions">
   <header id="site-header"></header>
 
   <main>
@@ -57,7 +57,7 @@
                   <span>提案者として自分の氏名を表示する（チェックしない場合は「在校生（氏名非公開）」として公開されます）</span>
                 </label>
               </div>
-              <button type="submit" class="btn btn-primary" id="submit-petition-btn">提案を公開する</button>
+              <button type="submit" class="btn btn-primary" id="submit-petition-btn">提案を送信する</button>
             </form>
           </div>
         </div>
@@ -70,126 +70,114 @@
   <footer id="site-footer"></footer>
 
   <script type="module">
-    import { initCommonLayout, escapeHtml, statusDot, showToast } from './js/common.js';
-    import { store } from './js/store.js';
+import { initCommonLayout, escapeHtml, statusDot, showToast } from './js/common.js';
+    import { Backend, formatDate } from './js/firebase-service.js';
     import { getCurrentUser } from './js/auth.js';
+    import { getSiteSettings } from './js/core/site-control.js';
     import { evaluateAccessPolicy } from './js/access-control.js';
-
     await initCommonLayout('petitions.html');
 
     const user = getCurrentUser();
-    const policy = evaluateAccessPolicy(store.getState().accessControl, user?.role || 'guest');
+    const policy = evaluateAccessPolicy(getSiteSettings().access, user?.role || 'guest');
     const noticeEl = document.getElementById('access-notice');
     const drawer = document.getElementById('petition-create-drawer');
     const toggleBtn = document.getElementById('toggle-petition-form');
+    const form = document.getElementById('form-new-petition');
+    const submitBtn = document.getElementById('submit-petition-btn');
+    const container = document.getElementById('petitions-list');
+    let petitions = [];
+    let signedIds = new Set();
 
     if (!user) {
-      noticeEl.innerHTML = `<div class="inline-notice is-accent">賛同署名および新規提案の投稿には、<a href="login.html" style="color:var(--accent);font-weight:600;text-decoration:underline;">学校アカウントでのログイン</a>が必要です。</div>`;
+      noticeEl.innerHTML = `<div class="inline-notice is-accent">提案の投稿・賛同署名には<a href="login.html" class="inline-link">学校アカウントでのログイン</a>が必要です。</div>`;
     } else if (policy.restricted) {
       noticeEl.innerHTML = `<div class="inline-notice is-warning">${escapeHtml(policy.reason)}</div>`;
     }
 
     toggleBtn.addEventListener('click', () => {
       if (!user) { location.href = 'login.html'; return; }
-      if (policy.restricted) { showToast('現在は授業時間帯のため新規投稿できません。'); return; }
-      const isOpen = drawer.style.display === 'block';
-      drawer.style.display = isOpen ? 'none' : 'block';
-      toggleBtn.textContent = isOpen ? '＋ 新しい提案を作成する' : '入力フォームを閉じる';
+      if (policy.restricted) { showToast('現在は授業時間帯のため投稿できません。'); return; }
+      const opening = drawer.hidden || getComputedStyle(drawer).display === 'none';
+      drawer.hidden = !opening;
+      drawer.style.display = opening ? 'block' : 'none';
+      toggleBtn.textContent = opening ? '入力フォームを閉じる' : '＋ 新しい提案を作成する';
     });
 
-    document.getElementById('form-new-petition').addEventListener('submit', (e) => {
-      e.preventDefault();
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
       if (!user || policy.restricted) return;
-      const fd = new FormData(e.target);
-      store.createPetition({
-        title: fd.get('title'),
-        category: fd.get('category'),
-        description: fd.get('summary'),
-        showProposerName: fd.get('showName') === 'on'
-      }, user);
-      e.target.reset();
-      drawer.style.display = 'none';
-      toggleBtn.textContent = '＋ 新しい提案を作成する';
-      showToast('新しい提案を公開しました。');
-      render();
+      const data = new FormData(form);
+      const title = String(data.get('title') || '').trim();
+      const description = String(data.get('summary') || '').trim();
+      if (title.length < 4 || description.length < 15) { showToast('タイトルは4文字以上、内容は15文字以上で入力してください。'); return; }
+      submitBtn.disabled = true; submitBtn.textContent = '送信中…';
+      try {
+        await Backend.createPetition({ title, category: data.get('category'), description, showProposerName: data.get('showName') === 'on' });
+        form.reset(); drawer.hidden = true; drawer.style.display = 'none';
+        toggleBtn.textContent = '＋ 新しい提案を作成する';
+        showToast('提案を生徒会の確認待ちとして送信しました。');
+      } catch (error) {
+        console.error('提案送信に失敗しました。', error);
+        showToast(error?.message || '提案を送信できませんでした。');
+      } finally { submitBtn.disabled = false; submitBtn.textContent = '提案を送信する'; }
     });
+
+    const statusMap = {
+      open: { label: '署名受付中', tone: 'accent' },
+      active: { label: '署名受付中', tone: 'accent' },
+      threshold_reached: { label: '目標到達・検討中', tone: 'active' },
+      reviewing: { label: '生徒会検討中', tone: 'pending' },
+      adopted: { label: '議題採用済', tone: 'active' },
+      closed: { label: '受付終了', tone: 'neutral' }
+    };
 
     function render() {
-      const list = store.getState().petitions;
-      const container = document.getElementById('petitions-list');
-      const stMap = {
-        open: { label: '署名受付中', tone: 'accent' },
-        threshold_reached: { label: '目標到達・検討中', tone: 'active' },
-        active: { label: '署名受付中', tone: 'accent' },
-        reviewing: { label: '生徒会検討中', tone: 'pending' },
-        adopted: { label: '議題採用済', tone: 'active' },
-        closed: { label: '受付終了', tone: 'neutral' }
-      };
-
-      if (!list.length) {
-        container.innerHTML = `
-          <div class="empty-notice">
-            <p class="empty-notice-title">現在公開されている提案はありません</p>
-            <p class="empty-notice-desc">最初の提案を「新しい提案を作成する」ボタンから投稿できます。</p>
-          </div>
-        `;
+      if (!petitions.length) {
+        container.innerHTML = `<div class="empty-notice"><p class="empty-notice-title">現在公開されている提案はありません</p><p class="empty-notice-desc">提案は生徒会の確認後に公開されます。</p></div>`;
         return;
       }
-
-      container.innerHTML = list.map(p => {
-        const st = stMap[p.status] || { label: p.status, tone: 'neutral' };
-        const goal = Number(p.targetCount || p.goal || 30);
-        const pct = Math.min(100, Math.round((p.signatureCount / goal) * 100));
-        const signed = user ? store.hasUserSigned(p.id, user.uid) : false;
-        const canSign = user && !policy.restricted && (p.status === 'open' || p.status === 'active') && !signed;
-
-        return `
-          <article class="progress-item">
-            <div class="progress-meta-row">
-              ${statusDot(st.label, st.tone)}
-              <span>${escapeHtml(p.category)}</span>
-              <span>投稿日 ${escapeHtml(p.createdAt)}</span>
-              <span>提案者：${escapeHtml(p.showProposerName ? (store.getState().users.find(u => u.uid === p.proposerUid)?.displayName || '在校生') : '在校生（氏名非公開）')}</span>
-            </div>
-            <h3 style="font-size:1.3125rem;">${escapeHtml(p.title)}</h3>
-            <p class="editorial-excerpt">${escapeHtml((p.description || p.summary || '') )}</p>
-
-            <div class="meter-block">
-              <div class="meter-labels">
-                <span>現在の賛同数：<strong>${p.signatureCount}名</strong></span>
-                <span>目標基準：${goal}名（${pct}%）</span>
-              </div>
-              <div class="meter-track"><div class="meter-fill" style="width:${pct}%"></div></div>
-            </div>
-
-            ${p.councilResponse ? `<div class="progress-note" style="margin-bottom:20px;"><p><strong>生徒会コメント：</strong>${escapeHtml(p.councilResponse)}</p></div>` : ''}
-
-            <div>
-              ${signed
-                ? `<button type="button" class="btn btn-secondary" disabled>賛同署名済み</button>`
-                : (p.status === 'open' || p.status === 'active')
-                  ? `<button type="button" class="btn btn-primary" data-sign-id="${p.id}" ${!canSign ? 'disabled' : ''}>この提案に賛同署名する</button>`
-                  : `<span style="font-size:0.875rem;color:var(--text-secondary);">署名受付は終了し、生徒会での検討・協議段階へ進んでいます。</span>`
-              }
-            </div>
-          </article>
-        `;
+      container.innerHTML = petitions.map(item => {
+        const status = statusMap[item.status] || { label: '確認中', tone: 'neutral' };
+        const goal = Math.max(10, Number(item.targetCount || 30));
+        const count = Math.max(0, Number(item.signatureCount || 0));
+        const percent = Math.min(100, Math.round(count / goal * 100));
+        const signed = signedIds.has(item.id);
+        const canSign = Boolean(user && !policy.restricted && ['open', 'active'].includes(item.status) && !signed);
+        return `<article class="progress-item petition-card">
+          <div class="progress-meta-row">${statusDot(status.label, status.tone)}<span>${escapeHtml(item.category || '学校生活')}</span><span>投稿日 ${escapeHtml(formatDate(item.createdAt))}</span><span>提案者：${escapeHtml(item.showProposerName && item.proposerDisplayName ? item.proposerDisplayName : '在校生（氏名非公開）')}</span></div>
+          <h3>${escapeHtml(item.title)}</h3><p class="editorial-excerpt">${escapeHtml(item.description || '')}</p>
+          <div class="meter-block"><div class="meter-labels"><span>現在の賛同数：<strong>${count}名</strong></span><span>目標基準：${goal}名（${percent}%）</span></div><div class="meter-track"><div class="meter-fill" style="width:${percent}%"></div></div></div>
+          ${item.councilResponse ? `<div class="progress-note"><p><strong>生徒会コメント：</strong>${escapeHtml(item.councilResponse)}</p></div>` : ''}
+          <div class="petition-actions">${signed ? `<button type="button" class="btn btn-secondary" disabled>賛同署名済み</button>` : ['open', 'active'].includes(item.status) ? `<button type="button" class="btn btn-primary" data-sign-id="${escapeHtml(item.id)}" ${canSign ? '' : 'disabled'}>この提案に賛同署名する</button>` : `<span class="petition-closed">署名受付は終了しています。</span>`}</div>
+        </article>`;
       }).join('');
-
-      container.querySelectorAll('[data-sign-id]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          try {
-            store.signPetition(btn.dataset.signId, user);
-            showToast('賛同署名を記録しました（1人1票）。');
-            render();
-          } catch (err) {
-            showToast(err.message);
-          }
-        });
-      });
+      container.querySelectorAll('[data-sign-id]').forEach(button => button.addEventListener('click', async () => {
+        button.disabled = true; button.textContent = '記録中…';
+        try {
+          await Backend.signPetition(button.dataset.signId);
+          signedIds.add(button.dataset.signId);
+          showToast('賛同署名を記録しました。');
+          petitions = await Backend.getPublicPetitions();
+          render();
+        } catch (error) {
+          console.error('署名に失敗しました。', error);
+          showToast(error?.message || '署名を記録できませんでした。');
+          button.disabled = false; button.textContent = 'この提案に賛同署名する';
+        }
+      }));
     }
 
-    render();
+    try {
+      petitions = await Backend.getPublicPetitions();
+      if (user && petitions.length) {
+        const checks = await Promise.all(petitions.map(async item => [item.id, await Backend.hasUserSigned(item.id, user.uid).catch(() => false)]));
+        signedIds = new Set(checks.filter(([, hasSigned]) => hasSigned).map(([id]) => id));
+      }
+      render();
+    } catch (error) {
+      console.error('提案一覧の取得に失敗しました。', error);
+      container.innerHTML = `<div class="inline-notice is-warning">提案を読み込めませんでした。通信状態をご確認のうえ、ページを再読み込みしてください。</div>`;
+    }
   </script>
 </body>
 </html>
