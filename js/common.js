@@ -165,8 +165,6 @@ export async function initCommonLayout(activePage) {
         <nav class="footer-nav" aria-label="フッターナビゲーション">
           ${items.map(i => `<a href="${i.href}">${i.label}</a>`).join('')}
           <a href="${prefix}privacy.html">プライバシー・個人情報保護方針</a>
-          <a href="${prefix}login.html">ログイン</a>
-          ${user && isStaffRole(user.role) ? `<a href="${adminHome}">生徒会・教職員 管理画面</a>` : ''}
         </nav>
         <div class="footer-foot">
           <span>平日 08:15〜16:00（昼休み 13:15〜13:55 を除く）は一般生徒のアクセスを制限しています。</span>
