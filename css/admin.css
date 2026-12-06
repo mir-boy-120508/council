@@ -109,3 +109,59 @@
 .management-nav a:hover { background: #e5edfa; }
 .management-form { margin-bottom: 40px; }
 @media(max-width:600px) { .admin-header-inner { flex-wrap: wrap; padding-block: 10px; } .admin-subnav-inner { gap: 4px 16px; } }
+
+
+/* Liquid Glass finish for administrative workspace and sub-pages */
+body[data-page="admin"] .admin-subnav,
+body[data-management-page] .admin-subnav {
+  background:rgba(255,255,255,.48);
+  border-bottom:1px solid rgba(255,255,255,.82);
+  backdrop-filter:blur(24px) saturate(155%);
+  -webkit-backdrop-filter:blur(24px) saturate(155%);
+}
+body[data-page="admin"] .admin-subnav-inner { gap:8px 12px; }
+body[data-page="admin"] .admin-tab-btn {
+  border-radius:999px; padding:10px 16px; margin:5px 0;
+  color:#626b79; transition:background .2s,color .2s,transform .2s;
+}
+body[data-page="admin"] .admin-tab-btn:hover { background:rgba(255,255,255,.65); }
+body[data-page="admin"] .admin-tab-btn.active {
+  color:#fff; background:var(--page-accent); box-shadow:0 8px 18px rgba(70,95,150,.18);
+}
+body[data-page="admin"] .admin-tab-btn.active::after { display:none; }
+body[data-page="admin"] .admin-bar {
+  border:1px solid rgba(255,255,255,.82); border-radius:20px;
+  background:rgba(255,255,255,.48); backdrop-filter:blur(18px);
+  box-shadow:var(--council-glass-shadow); padding:20px 24px;
+}
+body[data-page="admin"] .admin-drawer .form-section { background:rgba(255,255,255,.7); }
+body[data-page="admin"] .admin-table-wrap {
+  border:1px solid rgba(255,255,255,.9); border-radius:20px;
+  background:rgba(255,255,255,.62); backdrop-filter:blur(18px);
+  box-shadow:var(--council-glass-shadow);
+}
+body[data-page="admin"] .admin-table { border-collapse:separate; border-spacing:0; }
+body[data-page="admin"] .admin-table th { background:rgba(245,247,252,.75); }
+body[data-page="admin"] .admin-table tbody tr:hover { background:rgba(255,255,255,.55); }
+body[data-management-page] .management-main .page-header {
+  border:1px solid rgba(255,255,255,.82); border-radius:28px;
+  background:radial-gradient(circle at 90% 10%,var(--page-glow-a),transparent 45%),rgba(255,255,255,.5);
+  backdrop-filter:blur(24px); box-shadow:var(--council-glass-shadow);
+}
+body[data-management-page] .management-nav {
+  border:1px solid rgba(255,255,255,.85); border-radius:18px;
+  background:rgba(255,255,255,.45); backdrop-filter:blur(18px);
+}
+body[data-management-page] .management-nav a {
+  border-radius:999px; padding:8px 13px; color:#626b79;
+}
+body[data-management-page] .management-nav a:hover {
+  background:rgba(255,255,255,.8); color:var(--page-accent);
+}
+body[data-management-page] .feature-row {
+  padding:20px 22px; margin:10px 0; border:1px solid rgba(255,255,255,.82);
+  border-radius:18px; background:rgba(255,255,255,.5); box-shadow:var(--council-glass-shadow);
+}
+body[data-management-page] .test-result {
+  border-radius:14px; background:rgba(255,255,255,.55); border-color:rgba(255,255,255,.9);
+}
