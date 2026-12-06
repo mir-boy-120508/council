@@ -5,7 +5,10 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "functions/**"
+      "functions/**",
+      "firestore.rules",
+      "README.md",
+      "**/package*.json"
     ]
   },
   "firestore": {
