@@ -15,7 +15,8 @@
       <div class="field"><label class="field-label" for="password">パスワード</label><input class="field-control" id="password" type="password" autocomplete="current-password" required></div>
       <button class="btn btn-primary login-submit" type="submit">ログイン</button>
     </form><p id="login-message" class="inline-notice" role="status" hidden></p>
-    <p class="login-note">アカウント登録は学校側の管理者が行います。ログインできない場合は生徒会または顧問教職員へお問い合わせください。</p>
+    <p class="login-register-link">アカウントをお持ちでない場合は <a href="register.html">新規登録</a></p>
+    <p class="login-note">登録後は先生または管理者の承認が必要です。ログインできない場合は生徒会または顧問教職員へお問い合わせください。</p>
   </section></main>
   <footer class="login-footer">橘中学校 生徒会公式プラットフォーム</footer>
   <script type="module">
@@ -51,7 +52,7 @@
         if (!snap.exists() || snap.data().active !== true) {
           setCurrentUserProfile(null, null);
           await signOut(auth);
-          show('アカウントが未登録、または停止されています。管理者へお問い合わせください。');
+          show('アカウントは承認待ち、または利用停止中です。先生・生徒会へお問い合わせください。');
           return;
         }
         const profile = snap.data();
