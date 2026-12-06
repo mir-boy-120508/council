@@ -1,264 +1,179 @@
-import { isFirebaseConfigured } from "./firebase-config.js";
-import { auth as sharedAuth, db as sharedDb } from "./firebase.js";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { auth, authPersistence, db, functions } from './firebase.js';
+import { setCurrentUserProfile } from './auth.js';
 import {
-  getFirestore,
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  addDoc,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  where,
-  orderBy,
-  limit,
-  serverTimestamp,
-  runTransaction
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-const auth = sharedAuth;
-const db = sharedDb;
+  onAuthStateChanged, signInWithEmailAndPassword, signOut
+} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {
+  collection, doc, getDoc, getDocs, query, where, limit
+} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { httpsCallable } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
 
 export const STAGE_LABELS = [
-  "1. 受付",
-  "2. 署名・賛同の募集",
-  "3. 生徒会での検討",
-  "4. 学校への提出",
-  "5. 学校との協議",
-  "6. 結果の報告"
+  '1. 受付', '2. 署名・賛同の募集', '3. 生徒会での検討',
+  '4. 学校への提出', '5. 学校との協議', '6. 結果の報告'
 ];
 
-export function formatDate(ts) {
-  if (!ts) return "日付未設定";
-  const d = ts.toDate ? ts.toDate() : new Date(ts);
-  if (Number.isNaN(d.getTime())) return "日付未設定";
-  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+function normalizeValue(value) {
+  if (value && typeof value.toDate === 'function') return value.toDate().toISOString();
+  if (Array.isArray(value)) return value.map(normalizeValue);
+  if (value && typeof value === 'object' && !(value instanceof Date)) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, normalizeValue(item)]));
+  }
+  return value;
 }
 
-export function formatDateTime(ts) {
-  if (!ts) return "日時未設定";
-  const d = ts.toDate ? ts.toDate() : new Date(ts);
-  if (Number.isNaN(d.getTime())) return "日時未設定";
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${hh}:${mm}`;
+function recordsFromSnapshot(snapshot) {
+  return snapshot.docs.map((item) => ({ id: item.id, ...normalizeValue(item.data()) }));
+}
+
+function sortByDate(rows, key, direction = 'desc') {
+  return rows.sort((a, b) => {
+    const av = new Date(a[key] || 0).getTime() || 0;
+    const bv = new Date(b[key] || 0).getTime() || 0;
+    return direction === 'asc' ? av - bv : bv - av;
+  });
+}
+
+export function formatDate(value) {
+  if (!value) return '日付未設定';
+  const date = value?.toDate ? value.toDate() : new Date(value);
+  if (Number.isNaN(date.getTime())) return '日付未設定';
+  return date.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+export function formatDateTime(value) {
+  if (!value) return '日時未設定';
+  const date = value?.toDate ? value.toDate() : new Date(value);
+  if (Number.isNaN(date.getTime())) return '日時未設定';
+  return date.toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+async function callFunction(name, data = {}) {
+  await authPersistence;
+  if (!auth.currentUser) throw new Error('ログインが必要です。');
+  const callable = httpsCallable(functions, name);
+  const result = await callable(data);
+  return result.data;
 }
 
 export const Backend = {
   isReady() {
-    return isFirebaseConfigured() && Boolean(db);
+    return Boolean(db && auth);
   },
 
-  // 認証状態の監視（usersコレクションから権限・有効状態を取得）
-  onAuthChanged(callback) {
-    if (!auth) {
-      callback(null, null);
-      return () => {};
+  async refreshSession() {
+    await authPersistence;
+    const user = auth.currentUser;
+    if (!user) {
+      setCurrentUserProfile(null, null);
+      return null;
     }
-    return onAuthStateChanged(auth, async (user) => {
+    try {
+      const profileSnap = await getDoc(doc(db, 'users', user.uid));
+      if (!profileSnap.exists() || profileSnap.data().active !== true) {
+        setCurrentUserProfile(null, null);
+        await signOut(auth);
+        return null;
+      }
+      return setCurrentUserProfile(user, profileSnap.data());
+    } catch (error) {
+      setCurrentUserProfile(null, null);
+      console.error('Firebaseユーザープロフィールを確認できませんでした。', error);
+      // Cannot verify permissions => fail closed.
+      await signOut(auth).catch(() => {});
+      return null;
+    }
+  },
+
+  onAuthChanged(callback) {
+    let disposed = false;
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        callback(null, null);
+        setCurrentUserProfile(null, null);
+        if (!disposed) callback(null, null);
         return;
       }
       try {
-        const userSnap = await getDoc(doc(db, "users", user.uid));
-        const profile = userSnap.exists() ? userSnap.data() : null;
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        const profile = snap.exists() ? snap.data() : null;
         if (!profile || profile.active !== true) {
+          setCurrentUserProfile(null, null);
           await signOut(auth);
-          callback(null, null);
+          if (!disposed) callback(null, null);
           return;
         }
-        callback(user, profile);
-      } catch (e) {
-        console.error("ユーザー情報の取得に失敗しました:", e);
-        callback(user, { role: "student", active: true });
+        const current = setCurrentUserProfile(user, profile);
+        if (!disposed) callback(user, current);
+      } catch (error) {
+        console.error('ユーザー情報の取得に失敗しました。', error);
+        setCurrentUserProfile(null, null);
+        if (!disposed) callback(null, null, error);
       }
     });
+    return () => { disposed = true; unsubscribe(); };
   },
 
-  async login(loginId, password) {
-    if (!auth) throw new Error("Firebase認証がまだ設定されていません。学校の承認後に有効化されます。");
-    // IDのみ入力された場合は学校ドメインを補完できるようにする（例: s2026001 -> s2026001@tachibana-jhs.ed.jp）
-    const email = loginId.includes("@") ? loginId.trim() : `${loginId.trim()}@tachibana-jhs.ed.jp`;
-    return signInWithEmailAndPassword(auth, email, password);
+  async login(email, password) {
+    await authPersistence;
+    return signInWithEmailAndPassword(auth, String(email || '').trim(), password);
   },
 
   async logout() {
-    if (!auth) return;
+    setCurrentUserProfile(null, null);
     return signOut(auth);
   },
 
-  // 公開データ取得（未接続時は空配列を返し、仮実績は一切表示しない）
   async getPublishedNews(maxCount = 50) {
-    if (!this.isReady()) return [];
-    const q = query(
-      collection(db, "news"),
-      where("status", "==", "published"),
-      orderBy("publishedAt", "desc"),
-      limit(maxCount)
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const q = query(collection(db, 'news'), where('status', '==', 'published'), limit(maxCount));
+    return sortByDate(recordsFromSnapshot(await getDocs(q)), 'publishedAt');
   },
 
   async getPublishedEvents() {
-    if (!this.isReady()) return [];
-    const q = query(
-      collection(db, "events"),
-      where("published", "==", true),
-      orderBy("startAt", "desc")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const q = query(collection(db, 'events'), where('published', '==', true));
+    return sortByDate(recordsFromSnapshot(await getDocs(q)), 'startAt', 'asc');
   },
 
   async getPublicProgress() {
-    if (!this.isReady()) return [];
-    const q = query(
-      collection(db, "progress"),
-      where("published", "==", true),
-      orderBy("updatedAt", "desc")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const q = query(collection(db, 'progress'), where('published', '==', true));
+    return sortByDate(recordsFromSnapshot(await getDocs(q)), 'updatedAt');
   },
 
   async getPublicPetitions() {
-    if (!this.isReady()) return [];
-    const q = query(
-      collection(db, "petitions"),
-      where("published", "==", true),
-      orderBy("createdAt", "desc")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const q = query(collection(db, 'petitions'), where('published', '==', true));
+    return sortByDate(recordsFromSnapshot(await getDocs(q)), 'createdAt');
   },
 
   async getApprovedSchoolRules() {
-    if (!this.isReady()) return [];
-    const q = query(
-      collection(db, "schoolRules"),
-      where("status", "==", "approved"),
-      orderBy("updatedAt", "desc")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const q = query(collection(db, 'schoolRules'), where('status', '==', 'approved'));
+    const rows = recordsFromSnapshot(await getDocs(q));
+    return rows.sort((a, b) => String(a.category || '').localeCompare(String(b.category || ''), 'ja'));
   },
 
-  // 署名済み確認
-  async hasUserSigned(petitionId, userUid) {
-    if (!this.isReady() || !userUid) return false;
-    const sigId = `${petitionId}_${userUid}`;
-    const snap = await getDoc(doc(db, "signatures", sigId));
+  async hasUserSigned(petitionId, userUid = auth.currentUser?.uid) {
+    if (!userUid || !auth.currentUser || auth.currentUser.uid !== userUid) return false;
+    const snap = await getDoc(doc(db, 'petitions', petitionId, 'signatures', userUid));
     return snap.exists();
   },
 
-  // 重複防止トランザクション付き署名処理
-  async signPetition(petitionId, userUid) {
-    if (!this.isReady()) throw new Error("現在システム準備中のため署名できません。");
-    if (!userUid) throw new Error("署名するには生徒アカウントでのログインが必要です。");
+  async signPetition(petitionId) {
+    return callFunction('submitPetitionSignature', { petitionId });
+  },
 
-    const petitionRef = doc(db, "petitions", petitionId);
-    const sigRef = doc(db, "signatures", `${petitionId}_${userUid}`);
-
-    await runTransaction(db, async (tx) => {
-      const sigSnap = await tx.get(sigRef);
-      if (sigSnap.exists()) {
-        throw new Error("この提案にはすでに署名済みです。");
-      }
-      const petSnap = await tx.get(petitionRef);
-      if (!petSnap.exists()) {
-        throw new Error("対象の提案が見つかりません。");
-      }
-      const currentCount = Number(petSnap.data().signatureCount || 0);
-      tx.set(sigRef, {
-        petitionId,
-        userUid,
-        createdAt: serverTimestamp()
-      });
-      tx.update(petitionRef, {
-        signatureCount: currentCount + 1,
-        updatedAt: serverTimestamp()
-      });
+  async createPetition({ title, category, description, targetCount = 30, showProposerName = false }) {
+    return callFunction('createPetition', {
+      title: String(title || '').trim(),
+      category: String(category || '学校生活'),
+      description: String(description || '').trim(),
+      targetCount: Number(targetCount) || 30,
+      showProposerName: Boolean(showProposerName)
     });
   },
 
-  // 新規提案の投稿
-  async createPetition({ title, category, description, targetCount, showProposerName, proposerName, userUid }) {
-    if (!this.isReady()) throw new Error("現在システム準備中のため投稿できません。");
-    if (!userUid) throw new Error("提案を投稿するにはログインが必要です。");
-
-    return addDoc(collection(db, "petitions"), {
-      title: title.trim(),
-      category: category || "学校生活",
-      description: description.trim(),
-      proposerUid: userUid,
-      proposerDisplayName: showProposerName ? (proposerName || "匿名希望") : "非公開",
-      targetCount: Math.max(10, Number(targetCount) || 30),
-      signatureCount: 0,
-      status: "recruiting",
-      published: false, // 生徒会・学校側の確認後に公開
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
+  async submitFeedback({ category, content, wantsReply }) {
+    return callFunction('submitFeedback', {
+      category: String(category || '学校生活'),
+      content: String(content || '').trim(),
+      wantsReply: Boolean(wantsReply)
     });
-  },
-
-  // 意見・質問の送信（非公開で管理画面に保存）
-  async submitFeedback({ category, content, wantsReply, userUid }) {
-    if (!this.isReady()) throw new Error("現在システム準備中のため送信できません。");
-    if (!userUid) throw new Error("意見・質問を送信するにはログインが必要です。");
-
-    return addDoc(collection(db, "feedback"), {
-      category,
-      content: content.trim(),
-      wantsReply: Boolean(wantsReply),
-      senderUid: userUid,
-      status: "unreviewed",
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-  },
-
-  // 管理画面用CRUD・監査ログ記録
-  async writeAuditLog(actorUid, action, targetType, targetId) {
-    if (!this.isReady() || !actorUid) return;
-    await addDoc(collection(db, "auditLogs"), {
-      actorUid,
-      action,
-      targetType,
-      targetId,
-      createdAt: serverTimestamp()
-    });
-  },
-
-  async adminGetAll(collectionName, orderField = "updatedAt") {
-    if (!this.isReady()) return [];
-    const q = query(collection(db, collectionName), orderBy(orderField, "desc"));
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  },
-
-  async adminSaveDoc(collectionName, docId, data, actorUid) {
-    if (!this.isReady()) throw new Error("Firebaseが未接続です。");
-    const payload = { ...data, updatedAt: serverTimestamp() };
-    if (docId) {
-      await updateDoc(doc(db, collectionName, docId), payload);
-      await this.writeAuditLog(actorUid, "update", collectionName, docId);
-      return docId;
-    } else {
-      payload.createdAt = serverTimestamp();
-      const ref = await addDoc(collection(db, collectionName), payload);
-      await this.writeAuditLog(actorUid, "create", collectionName, ref.id);
-      return ref.id;
-    }
-  },
-
-  async adminDeleteDoc(collectionName, docId, actorUid) {
-    if (!this.isReady()) throw new Error("Firebaseが未接続です。");
-    await deleteDoc(doc(db, collectionName, docId));
-    await this.writeAuditLog(actorUid, "delete", collectionName, docId);
   }
 };

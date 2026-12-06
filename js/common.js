@@ -1,8 +1,9 @@
-import { getCurrentUser, isStaffRole, logoutUser, ROLE_LABELS, getRoleLabel } from './auth.js';
-import { store } from './store.js';
-import { isFeatureEnabled } from './core/site-control.js';
+import { getCurrentUser, isStaffRole, logoutUser, getRoleLabel } from './auth.js';
+import { authPersistence } from './firebase.js';
+import { Backend } from './firebase-service.js';
+import { isFeatureEnabled, getSiteSettings, applyFeatureVisibility, syncRemoteSiteSettings } from './core/site-control.js';
 import { enforceSitePolicy } from './core/site-manager.js';
-import { applyFeatureVisibility, syncRemoteSiteSettings } from './core/site-control.js';
+import { evaluateAccessPolicy } from './access-control.js';
 
 window.TachibanaUI = { escapeHtml, showToast };
 
@@ -53,6 +54,8 @@ export function showToast(message) {
 }
 
 export async function initCommonLayout(activePage) {
+  await authPersistence;
+  await Backend.refreshSession();
   await syncRemoteSiteSettings();
   if (!enforceSitePolicy()) return;
   applyFeatureVisibility();
@@ -64,21 +67,6 @@ export async function initCommonLayout(activePage) {
   if (isFeatureEnabled('petitions')) navItems.splice(4, 0, { href: `${prefix}petitions.html`, label: '提案・署名' });
   if (isFeatureEnabled('feedback')) navItems.splice(isFeatureEnabled('petitions') ? 5 : 4, 0, { href: `${prefix}feedback.html`, label: '意見・質問' });
   const items = navItems.map(item => ({ ...item, href: item.href.startsWith('../') || item.href.startsWith('http') ? item.href : `${prefix}${item.href}` }));
-
-  if (store.isDemoMode() && !document.getElementById('demo-mode-banner')) {
-    const banner = document.createElement('div');
-    banner.id = 'demo-mode-banner';
-    banner.className = 'demo-banner';
-    banner.innerHTML = `
-      <span><span class="demo-banner-label">動作検証用サンプル表示中</span> — 公開時の初期状態はデータ0件です。</span>
-      <button type="button" id="banner-reset-empty">本番初期状態（0件）に戻す</button>
-    `;
-    document.body.prepend(banner);
-    document.getElementById('banner-reset-empty')?.addEventListener('click', () => {
-      store.resetToProductionEmpty();
-      location.reload();
-    });
-  }
 
   const headerEl = document.getElementById('site-header');
   if (headerEl) {
@@ -163,7 +151,7 @@ export async function initCommonLayout(activePage) {
 
   const footerEl = document.getElementById('site-footer');
   if (footerEl) {
-    const policy = store.checkAccessSchedule();
+    const policy = evaluateAccessPolicy(getSiteSettings().access, user?.role || 'guest');
     footerEl.className = 'site-footer';
     footerEl.innerHTML = `
       <div class="container">

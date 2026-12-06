@@ -1,4 +1,3 @@
-import { store } from './store.js';
 import { auth } from './firebase.js';
 import { signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
@@ -6,35 +5,41 @@ export const ROLE_LABELS = {
   student: '一般生徒',
   officer: '生徒会役員',
   teacher: '教職員',
-  admin: 'システム管理者'
+  admin: '管理者'
 };
 
+let currentProfile = null;
+
+export function setCurrentUserProfile(user, profile) {
+  if (!user || !profile || profile.active !== true) {
+    currentProfile = null;
+    return null;
+  }
+  currentProfile = {
+    uid: user.uid,
+    email: user.email || profile.email || '',
+    displayName: profile.displayName || user.email || 'ログインユーザー',
+    role: profile.role || 'student',
+    active: true
+  };
+  return currentProfile;
+}
+
+// A cached profile is never treated as a login unless Firebase Auth has a user.
 export function getCurrentUser() {
-  return store.getCurrentUser();
+  if (!auth.currentUser || currentProfile?.uid !== auth.currentUser.uid) return null;
+  return currentProfile;
 }
 
 export function isStaffRole(role) {
-  if (['officer', 'teacher', 'admin'].includes(role)) return true;
-  const state = store.getState();
-  return Number(state.customRoles?.find(r => r.id === role)?.level || 0) >= 2;
+  return ['officer', 'teacher', 'admin'].includes(role);
 }
+
 export function getRoleLabel(role) {
-  return ROLE_LABELS[role] || store.getState().customRoles?.find(r => r.id === role)?.label || role;
+  return ROLE_LABELS[role] || '未設定';
 }
 
 export async function logoutUser() {
-  store.logout();
-  try { await signOut(auth); } catch (error) { console.warn('Firebaseログアウトに失敗しました', error); }
-}
-
-// ローカル試作：メールアドレスに紐づく登録ユーザーの権限を取得します。
-// 利用者がログイン画面でロールを選ぶことはできません。本番認証ではありません。
-export function loginLocalAccount({ displayName, email } = {}) {
-  const state = store.loadState();
-  const normalized = String(email || '').trim().toLowerCase();
-  const account = state.users.find(user => String(user.email || '').toLowerCase() === normalized && user.active);
-  if (!account) throw new Error('このメールアドレスは試作環境に登録されていません。管理画面でユーザーを登録してください。');
-  if (displayName && displayName.trim()) account.displayName = displayName.trim();
-  store.saveState(state);
-  return store.loginAs(account.uid, false);
+  currentProfile = null;
+  if (auth.currentUser) await signOut(auth);
 }

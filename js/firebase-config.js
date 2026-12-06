@@ -1,4 +1,4 @@
-// Countil Firebase Web app configuration. Client API key is not a service-account secret.
+// Council Firebase Web app configuration. Client API key is not a service-account secret.
 export const firebaseConfig = {
   apiKey: "AIzaSyAMUNdIMWe2cKsCgEoV1dEYIUH56RmLlhk",
   authDomain: "tachibana-council.firebaseapp.com",
