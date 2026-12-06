@@ -1,131 +1,152 @@
-const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const admin = require("firebase-admin");
+const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const admin = require('firebase-admin');
 
 admin.initializeApp();
 const db = admin.firestore();
+const timestamp = () => admin.firestore.FieldValue.serverTimestamp();
+const STAFF_ROLES = ['officer', 'teacher', 'admin'];
 
-/**
- * 授業時間帯アクセス制限チェック（日本時間 Asia/Tokyo）
- */
-async function assertAccessAllowed(uid, role) {
-  if (["officer", "teacher", "admin"].includes(role)) return;
-  const settingsSnap = await db.doc("systemSettings/accessControl").get();
-  if (!settingsSnap.exists) return;
-  const ac = settingsSnap.data();
-  if (!ac.enabled || ac.emergencyOverride) return;
-  const now = new Date();
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
-  const get = (key) => parts.find(p => p.type === key)?.value || "00";
-  const ymd = `${get("year")}-${get("month")}-${get("day")}`;
-  const current = Number(get("hour")) * 60 + Number(get("minute"));
-  const exception = (ac.exceptions || []).find(item => item.date === ymd);
-  if (exception?.allowAll === true) return;
-  if (exception?.blockAll === true) throw new HttpsError("failed-precondition", exception.label || "本日はアクセス制限されています。");
-  if (exception?.start && exception?.end) {
-    const toMin = value => { const [h, m] = value.split(":").map(Number); return h * 60 + m; };
-    if (current >= toMin(exception.start) && current < toMin(exception.end)) return;
+async function loadActiveProfile(uid) {
+  const snap = await db.doc(`users/${uid}`).get();
+  if (!snap.exists || snap.data().active !== true) {
+    throw new HttpsError('permission-denied', '有効なアカウントを確認できません。');
   }
-  const weekday = new Date(`${ymd}T12:00:00+09:00`).getDay();
-  if (ac.weekdaysOnly !== false && (weekday === 0 || weekday === 6)) return;
-  const toMin = (value, fallback) => { const [h, m] = (value || fallback).split(":").map(Number); return h * 60 + m; };
-  const morning = toMin(ac.morningStart, "08:15");
-  const lunchStart = toMin(ac.lunchStart, "13:15");
-  const lunchEnd = toMin(ac.lunchEnd, "13:55");
-  const afterSchool = toMin(ac.afterSchoolStart, "16:00");
-  if (current < morning || (current >= lunchStart && current < lunchEnd) || current >= afterSchool) return;
-  throw new HttpsError("failed-precondition", `時間帯アクセス制限中です。昼休み（${ac.lunchStart || "13:15"}〜${ac.lunchEnd || "13:55"}）または16:00以降にご利用ください。`);
+  return snap.data();
 }
 
-/**
- * 重複防止付きオンライン署名トランザクション（仕様書 7-3）
- */
-exports.submitPetitionSignature = onCall({ region: "asia-northeast1" }, async (request) => {
-  if (!request.auth) {
-    throw new HttpsError("unauthenticated", "ログインが必要です。");
+async function assertFeatureEnabled(featureId) {
+  const snap = await db.doc('systemSettings/siteControl').get();
+  const features = snap.exists ? (snap.data().features || {}) : {};
+  const defaultValue = !['petitions', 'feedback'].includes(featureId);
+  if ((features[featureId] ?? defaultValue) !== true) {
+    throw new HttpsError('failed-precondition', 'この機能は現在受け付けていません。');
   }
-  const uid = request.auth.uid;
-  const petitionId = String(request.data.petitionId || "");
-  if (!petitionId) {
-    throw new HttpsError("invalid-argument", "提案IDが指定されていません。");
+}
+
+/** 現在時刻はAsia/Tokyoで評価。一般生徒の受付操作はサーバー側でも制限する。 */
+async function assertAccessAllowed(role) {
+  if (STAFF_ROLES.includes(role)) return;
+  const settingsSnap = await db.doc('systemSettings/accessControl').get();
+  const ac = settingsSnap.exists ? settingsSnap.data() : {};
+  if (ac.enabled === false || ac.emergencyOverride === true) return;
+
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date());
+  const value = (key) => parts.find(part => part.type === key)?.value || '00';
+  const date = `${value('year')}-${value('month')}-${value('day')}`;
+  const currentMinutes = Number(value('hour')) * 60 + Number(value('minute'));
+  const weekday = new Date(`${date}T12:00:00+09:00`).getUTCDay();
+  if (ac.weekdaysOnly !== false && (weekday === 0 || weekday === 6)) return;
+
+  const toMinutes = (time, fallback) => {
+    const [hours, minutes] = String(time || fallback).split(':').map(Number);
+    if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+      const [fallbackHours, fallbackMinutes] = fallback.split(':').map(Number);
+      return fallbackHours * 60 + fallbackMinutes;
+    }
+    return hours * 60 + minutes;
+  };
+  const morning = toMinutes(ac.morningStart, '08:15');
+  const lunchStart = toMinutes(ac.lunchStart, '13:15');
+  const lunchEnd = toMinutes(ac.lunchEnd, '13:55');
+  const afterSchool = toMinutes(ac.afterSchoolStart, '16:00');
+  const allowed = currentMinutes < morning
+    || (currentMinutes >= lunchStart && currentMinutes < lunchEnd)
+    || currentMinutes >= afterSchool;
+  if (!allowed) {
+    throw new HttpsError('failed-precondition', `時間帯アクセス制限中です。昼休み（${ac.lunchStart || '13:15'}〜${ac.lunchEnd || '13:55'}）または放課後（${ac.afterSchoolStart || '16:00'}以降）にご利用ください。`);
   }
+}
 
-  const userSnap = await db.doc(`users/${uid}`).get();
-  if (!userSnap.exists || !userSnap.data().active) {
-    throw new HttpsError("permission-denied", "有効な生徒アカウントが確認できません。");
-  }
-  const role = userSnap.data().role;
-  await assertAccessAllowed(uid, role);
+exports.createPetition = onCall({ region: 'asia-northeast1' }, async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'ログインが必要です。');
+  const profile = await loadActiveProfile(request.auth.uid);
+  await assertFeatureEnabled('petitions');
+  await assertAccessAllowed(profile.role);
 
-  const petitionRef = db.doc(`petitions/${petitionId}`);
-  const sigRef = petitionRef.collection("signatures").doc(uid);
+  const title = String(request.data.title || '').trim();
+  const description = String(request.data.description || '').trim();
+  const category = String(request.data.category || '学校生活').trim();
+  const targetCount = Math.max(10, Math.min(500, Math.round((Number(request.data.targetCount) || 30) / 10) * 10));
+  const showProposerName = request.data.showProposerName === true;
+  if (title.length < 4 || title.length > 80) throw new HttpsError('invalid-argument', '提案タイトルは4〜80文字で入力してください。');
+  if (description.length < 15 || description.length > 800) throw new HttpsError('invalid-argument', '提案内容は15〜800文字で入力してください。');
+  if (category.length > 40) throw new HttpsError('invalid-argument', '分野の指定が正しくありません。');
 
-  await db.runTransaction(async (tx) => {
-    const [petSnap, sigSnap] = await Promise.all([tx.get(petitionRef), tx.get(sigRef)]);
-    if (!petSnap.exists) {
-      throw new HttpsError("not-found", "対象の提案が見つかりません。");
-    }
-    if (petSnap.data().status === "closed") {
-      throw new HttpsError("failed-precondition", "この提案の署名募集は終了しています。");
-    }
-    if (sigSnap.exists) {
-      throw new HttpsError("already-exists", "この提案にはすでに署名済みです。");
-    }
-
-    const nextCount = (petSnap.data().signatureCount || 0) + 1;
-    const nextStatus =
-      nextCount >= (petSnap.data().targetCount || 50) && petSnap.data().status === "open"
-        ? "threshold_reached"
-        : petSnap.data().status;
-
-    tx.set(sigRef, {
-      userUid: uid,
-      createdAt: admin.firestore.FieldValue.serverTimestamp()
-    });
-    tx.update(petitionRef, {
-      signatureCount: nextCount,
-      status: nextStatus,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp()
-    });
+  const ref = await db.collection('petitions').add({
+    title, category, description,
+    proposerUid: request.auth.uid,
+    proposerDisplayName: showProposerName ? String(profile.displayName || '在校生') : '非公開',
+    showProposerName,
+    targetCount, signatureCount: 0,
+    status: 'open', published: false,
+    councilResponse: '',
+    createdAt: timestamp(), updatedAt: timestamp()
   });
-
-  return { ok: true };
+  await db.collection('auditLogs').add({
+    actorUid: request.auth.uid, action: '提案を受け付け', targetType: 'petitions', targetId: ref.id,
+    details: '新規提案（公開前の確認待ち）', timestamp: timestamp()
+  });
+  return { ok: true, petitionId: ref.id };
 });
 
-/**
- * 権限変更・Custom Claims付与（教職員・システム管理者専用 — 仕様書 7-4）
- */
-exports.setUserRole = onCall({ region: "asia-northeast1" }, async (request) => {
-  if (!request.auth) {
-    throw new HttpsError("unauthenticated", "ログインが必要です。");
-  }
-  const callerSnap = await db.doc(`users/${request.auth.uid}`).get();
-  const callerRole = callerSnap.exists ? callerSnap.data().role : "";
-  if (callerRole !== "teacher" && callerRole !== "admin") {
-    throw new HttpsError("permission-denied", "権限変更は教職員またはシステム管理者のみ実行できます。");
-  }
+exports.submitFeedback = onCall({ region: 'asia-northeast1' }, async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'ログインが必要です。');
+  const profile = await loadActiveProfile(request.auth.uid);
+  await assertFeatureEnabled('feedback');
+  await assertAccessAllowed(profile.role);
 
-  const targetUid = String(request.data.targetUid || "");
-  const newRole = String(request.data.role || "");
-  const allowedRoles = callerRole === "admin"
-    ? ["student", "officer", "teacher", "admin"]
-    : ["student", "officer"];
+  const category = String(request.data.category || '学校生活').trim();
+  const content = String(request.data.content || '').trim();
+  const wantsReply = request.data.wantsReply === true;
+  if (content.length < 8 || content.length > 1000) throw new HttpsError('invalid-argument', '内容は8〜1,000文字で入力してください。');
+  if (category.length > 60) throw new HttpsError('invalid-argument', '区分の指定が正しくありません。');
 
-  if (!targetUid || !allowedRoles.includes(newRole)) {
-    throw new HttpsError("invalid-argument", "不正なユーザーIDまたは権限指定です。");
-  }
-
-  await admin.auth().setCustomUserClaims(targetUid, { role: newRole });
-  await db.doc(`users/${targetUid}`).update({
-    role: newRole,
-    updatedAt: admin.firestore.FieldValue.serverTimestamp()
+  const ref = await db.collection('feedback').add({
+    category, content, wantsReply,
+    senderUid: request.auth.uid,
+    status: 'unreviewed', adminNote: '',
+    createdAt: timestamp(), updatedAt: timestamp()
   });
-  await db.collection("auditLogs").add({
-    actorUid: request.auth.uid,
-    action: `権限を ${newRole} に変更`,
-    targetType: "users",
-    targetId: targetUid,
-    createdAt: admin.firestore.FieldValue.serverTimestamp()
+  await db.collection('auditLogs').add({
+    actorUid: request.auth.uid, action: '意見・質問を受け付け', targetType: 'feedback', targetId: ref.id,
+    details: '非公開の意見・質問', timestamp: timestamp()
   });
+  return { ok: true, feedbackId: ref.id };
+});
 
+/** 署名の重複を防止し、署名数更新を単一トランザクションで実行する。 */
+exports.submitPetitionSignature = onCall({ region: 'asia-northeast1' }, async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'ログインが必要です。');
+  const profile = await loadActiveProfile(request.auth.uid);
+  await assertFeatureEnabled('petitions');
+  await assertAccessAllowed(profile.role);
+
+  const petitionId = String(request.data.petitionId || '').trim();
+  if (!petitionId) throw new HttpsError('invalid-argument', '提案IDが指定されていません。');
+  const petitionRef = db.doc(`petitions/${petitionId}`);
+  const signatureRef = petitionRef.collection('signatures').doc(request.auth.uid);
+
+  await db.runTransaction(async (transaction) => {
+    const [petitionSnap, signatureSnap] = await Promise.all([
+      transaction.get(petitionRef), transaction.get(signatureRef)
+    ]);
+    if (!petitionSnap.exists || petitionSnap.data().published !== true) {
+      throw new HttpsError('not-found', '公開中の提案が見つかりません。');
+    }
+    const petition = petitionSnap.data();
+    if (!['open', 'active'].includes(petition.status)) {
+      throw new HttpsError('failed-precondition', 'この提案の署名受付は終了しています。');
+    }
+    if (signatureSnap.exists) throw new HttpsError('already-exists', 'この提案にはすでに署名済みです。');
+
+    const nextCount = Number(petition.signatureCount || 0) + 1;
+    const goal = Number(petition.targetCount || 30);
+    const nextStatus = nextCount >= goal ? 'threshold_reached' : petition.status;
+    transaction.create(signatureRef, { userUid: request.auth.uid, createdAt: timestamp() });
+    transaction.update(petitionRef, { signatureCount: nextCount, status: nextStatus, updatedAt: timestamp() });
+  });
   return { ok: true };
 });
