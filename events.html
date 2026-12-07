@@ -1,77 +1,855 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="長崎市立橘中学校 生徒会のイベント予定と実施記録をご覧いただけます。">
+  <meta property="og:title" content="イベント | 橘中学校 生徒会 Council">
+  <meta property="og:description" content="生徒会主催行事・対話企画の予定と記録">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
   <title>イベント | 橘中学校 生徒会公式プラットフォーム</title>
   <link rel="stylesheet" href="css/site.css">
+
+  <style>
+    .events-page {
+      padding-bottom: 72px;
+    }
+
+    .events-section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 0 0 22px;
+    }
+
+    .events-section-head h2 {
+      margin: 0;
+    }
+
+    .events-section-head p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: .9rem;
+    }
+
+    .events-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .event-card {
+      min-width: 0;
+      padding: clamp(22px, 3.5vw, 34px);
+      border: 1px solid var(--hairline);
+      border-radius: 22px;
+      background: var(--surface, rgba(255,255,255,.72));
+      box-shadow: 0 12px 34px rgba(25,35,55,.055);
+    }
+
+    .event-card + .event-card {
+      margin-top: 18px;
+    }
+
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px 18px;
+      color: var(--text-secondary);
+      font-size: .88rem;
+    }
+
+    .event-card h2 {
+      margin: 16px 0 10px;
+      font-size: clamp(1.35rem, 3vw, 1.9rem);
+      line-height: 1.35;
+      letter-spacing: -.035em;
+    }
+
+    .event-description {
+      margin: 0;
+      color: var(--text-secondary);
+      line-height: 1.85;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .event-extra {
+      margin: 15px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      color: var(--text-secondary);
+      font-size: .9rem;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    .event-video {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .event-video-heading {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 750;
+    }
+
+    .event-video-label {
+      display: inline-flex;
+      align-items: center;
+      min-height: 25px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(35,105,220,.09);
+      color: var(--accent, #1769e0);
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .event-video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #111;
+    }
+
+    .event-video-frame video,
+    .event-video-frame iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .event-video-frame video {
+      object-fit: contain;
+    }
+
+    .event-video-note {
+      margin: 10px 0 0;
+      color: var(--text-secondary);
+      font-size: .82rem;
+      line-height: 1.7;
+    }
+
+    .event-video-wait {
+      margin-top: 20px;
+      padding: 17px 19px;
+      border-radius: 14px;
+      background: rgba(120,130,150,.08);
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .past-events {
+      display: grid;
+      gap: 14px;
+    }
+
+    .past-event-card {
+      display: grid;
+      grid-template-columns: minmax(130px,190px) minmax(0,1fr);
+      gap: 18px;
+      padding: 22px 24px;
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      background: rgba(255,255,255,.52);
+    }
+
+    .past-event-date {
+      color: var(--text-secondary);
+      font-size: .88rem;
+    }
+
+    .past-event-card h3 {
+      margin: 0 0 7px;
+      font-size: 1.08rem;
+    }
+
+    .past-event-card .event-description {
+      font-size: .9rem;
+    }
+
+    .past-event-card .event-video {
+      grid-column: 1 / -1;
+      margin-top: 3px;
+    }
+
+    .events-empty {
+      padding: 28px 22px;
+      border: 1px dashed var(--hairline);
+      border-radius: 16px;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .events-error {
+      color: #a33;
+    }
+
+    @media (max-width:640px) {
+      .events-section-head {
+        display: block;
+      }
+
+      .events-section-head p {
+        margin-top: 7px;
+      }
+
+      .past-event-card {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 20px;
+      }
+    }
+  </style>
 </head>
+
 <body data-page="events">
+
   <header id="site-header"></header>
 
-  <main>
+  <main class="events-page">
+
     <div class="container">
+
       <nav class="breadcrumb" aria-label="パンくずリスト">
-        <ol><li><a href="index.html">ホーム</a></li><li>イベント</li></ol>
+        <ol>
+          <li><a href="index.html">ホーム</a></li>
+          <li>イベント</li>
+        </ol>
       </nav>
+
       <div class="page-header">
         <span class="eyebrow">生徒会主催行事・対話企画</span>
         <h1>イベント</h1>
-        <p class="page-lead">全校生徒が参加できる企画の日時と開催場所を案内しています。</p>
+        <p class="page-lead">
+          開催予定の行事や、これまでに実施したイベントの記録を掲載しています。
+        </p>
       </div>
+
     </div>
 
     <section class="band-tight">
+
       <div class="container">
-        <div class="section-head">
-          <h2>開催予定のイベント</h2>
-        </div>
-        <div id="upcoming-events"></div>
 
-        <div class="section-head" style="margin-top:64px;">
-          <h2>実施済みのイベント記録</h2>
-        </div>
-        <div id="past-events"></div>
+        <section aria-labelledby="upcoming-heading">
 
-        <div class="inline-notice" style="margin-top:48px;">
-          ライブ動画配信や同時視聴プレミア機能は本バージョンでは提供していません。当日の要旨や資料は終了後に「お知らせ」へ掲載します。
-        </div>
+          <div class="events-section-head">
+            <h2 id="upcoming-heading">開催予定のイベント</h2>
+            <p>公開されたイベントが表示されます。</p>
+          </div>
+
+          <div id="upcoming-events" class="events-grid" aria-live="polite">
+            <div class="events-empty">
+              イベントを読み込んでいます。
+            </div>
+          </div>
+
+        </section>
+
+        <section aria-labelledby="past-heading" style="margin-top:64px;">
+
+          <div class="events-section-head">
+            <h2 id="past-heading">実施済みのイベント記録</h2>
+          </div>
+
+          <div id="past-events" class="past-events" aria-live="polite">
+            <div class="events-empty">
+              イベントを読み込んでいます。
+            </div>
+          </div>
+
+        </section>
+
       </div>
+
     </section>
+
   </main>
 
   <footer id="site-footer"></footer>
 
   <script type="module">
-import { initCommonLayout, escapeHtml, statusDot } from './js/common.js';
-    import { Backend, formatDateTime, formatDate } from './js/firebase-service.js';
-    await initCommonLayout('events.html');
+
+    import {
+      initCommonLayout,
+      escapeHtml,
+      statusDot
+    } from './js/common.js';
+
+    import {
+      Backend,
+      formatDateTime,
+      formatDate
+    } from './js/firebase-service.js';
+
 
     const upcomingEl = document.getElementById('upcoming-events');
     const pastEl = document.getElementById('past-events');
-    function renderEmpty(target, title, desc = '') {
-      target.innerHTML = `<div class="empty-notice"><p class="empty-notice-title">${escapeHtml(title)}</p>${desc ? `<p class="empty-notice-desc">${escapeHtml(desc)}</p>` : ''}</div>`;
+
+
+    // ============================================================
+    // EMPTY MESSAGE
+    // ============================================================
+
+    function renderEmpty(target, title, description = '', extraClass = '') {
+
+      target.innerHTML = `
+        <div class="events-empty ${extraClass}">
+          <strong>${escapeHtml(title)}</strong>
+          ${description
+            ? `<div>${escapeHtml(description)}</div>`
+            : ''}
+        </div>
+      `;
+
     }
+
+
+    // ============================================================
+    // DATE
+    // ============================================================
+
+    function asDate(value) {
+
+      if (!value) return null;
+
+      const date = value?.toDate
+        ? value.toDate()
+        : new Date(value);
+
+      return Number.isNaN(date.getTime())
+        ? null
+        : date;
+
+    }
+
+
+    // ============================================================
+    // URL VALIDATION
+    // ============================================================
+
+    function safeHttpUrl(value) {
+
+      try {
+
+        const url = new URL(String(value || '').trim());
+
+        return url.protocol === 'https:'
+          ? url
+          : null;
+
+      } catch {
+
+        return null;
+
+      }
+
+    }
+
+
+    // ============================================================
+    // YOUTUBE URL
+    // ============================================================
+
+    function youtubeVideoId(value) {
+
+      const url = safeHttpUrl(value);
+
+      if (!url) return null;
+
+      const host = url.hostname
+        .replace(/^www\./, '')
+        .toLowerCase();
+
+      let id = '';
+
+      if (host === 'youtu.be') {
+
+        id = url.pathname
+          .split('/')
+          .filter(Boolean)[0] || '';
+
+      } else if (
+        host === 'youtube.com' ||
+        host === 'm.youtube.com' ||
+        host === 'youtube-nocookie.com'
+      ) {
+
+        if (url.pathname === '/watch') {
+
+          id = url.searchParams.get('v') || '';
+
+        } else {
+
+          const parts = url.pathname
+            .split('/')
+            .filter(Boolean);
+
+          if (
+            ['embed', 'shorts', 'live'].includes(parts[0])
+          ) {
+            id = parts[1] || '';
+          }
+
+        }
+
+      }
+
+      return /^[A-Za-z0-9_-]{11}$/.test(id)
+        ? id
+        : null;
+
+    }
+
+
+    // ============================================================
+    // VIDEO PLAYER
+    // ============================================================
+
+    function videoMarkup(rawUrl, heading, label, note = '') {
+
+      const url = safeHttpUrl(rawUrl);
+
+      if (!url) return '';
+
+      const videoId = youtubeVideoId(url.href);
+
+      let player = '';
+
+      if (videoId) {
+
+        const embedUrl =
+          `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&playsinline=1`;
+
+        player = `
+          <iframe
+            src="${embedUrl}"
+            title="${escapeHtml(heading)}"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen>
+          </iframe>
+        `;
+
+      } else if (/\.(mp4|webm|ogv)(?:$|[?#])/i.test(url.href)) {
+
+        player = `
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            controlslist="nodownload"
+            aria-label="${escapeHtml(heading)}">
+
+            <source src="${escapeHtml(url.href)}">
+
+            お使いのブラウザは動画再生に対応していません。
+
+          </video>
+        `;
+
+      } else {
+
+        return `
+          <div class="event-video-wait">
+            動画URLの形式を確認できませんでした。
+            管理画面にYouTubeの動画URL、
+            またはMP4・WebMの直接URLを設定してください。
+          </div>
+        `;
+
+      }
+
+      return `
+        <section class="event-video" aria-label="${escapeHtml(heading)}">
+
+          <h3 class="event-video-heading">
+            ${escapeHtml(heading)}
+            <span class="event-video-label">
+              ${escapeHtml(label)}
+            </span>
+          </h3>
+
+          <div class="event-video-frame">
+            ${player}
+          </div>
+
+          ${note
+            ? `<p class="event-video-note">${escapeHtml(note)}</p>`
+            : ''}
+
+        </section>
+      `;
+
+    }
+
+
+    // ============================================================
+    // VIDEO DISPLAY RULES
+    // ============================================================
+
+    function getVideoSection(item, now) {
+
+      if (item.videoEnabled !== true) return '';
+
+      const start = asDate(
+        item.startAt ||
+        (item.date ? `${item.date}T00:00:00` : null)
+      );
+
+      const premiereAt = asDate(item.premiereAt) || start;
+
+      const isPast =
+        item.status === 'past' ||
+        Boolean(start && start.getTime() < now.getTime());
+
+      const trailer = String(item.trailerUrl || '').trim();
+      const premiere = String(item.premiereUrl || '').trim();
+      const archive = String(item.archiveUrl || '').trim();
+
+
+      // 終了扱いになったイベントではアーカイブを優先
+
+      if (item.status === 'past' && archive) {
+
+        return videoMarkup(
+          archive,
+          'イベントアーカイブ',
+          'アーカイブ',
+          'イベント終了後の記録映像です。'
+        );
+
+      }
+
+
+      // 予告編はイベント開始前だけ表示
+
+      if (
+        start &&
+        now.getTime() < start.getTime() &&
+        trailer
+      ) {
+
+        return videoMarkup(
+          trailer,
+          'イベント予告編',
+          '予告編'
+        );
+
+      }
+
+
+      // プレミア公開日時を過ぎたら本編を表示
+
+      if (
+        premiere &&
+        premiereAt &&
+        now.getTime() >= premiereAt.getTime()
+      ) {
+
+        return videoMarkup(
+          premiere,
+          'イベント本編',
+          '本編',
+          '再生方式や再生位置の同期は、動画サービス側の仕様に依存します。'
+        );
+
+      }
+
+
+      // イベント終了後にアーカイブがあれば表示
+
+      if (isPast && archive) {
+
+        return videoMarkup(
+          archive,
+          'イベントアーカイブ',
+          'アーカイブ'
+        );
+
+      }
+
+
+      // アーカイブ未登録なら本編を記録映像として表示
+
+      if (isPast && premiere) {
+
+        return videoMarkup(
+          premiere,
+          'イベント記録映像',
+          '記録映像'
+        );
+
+      }
+
+
+      // 公開開始前
+
+      if (
+        premiereAt &&
+        now.getTime() < premiereAt.getTime()
+      ) {
+
+        return `
+          <div class="event-video-wait">
+            本編は
+            ${escapeHtml(formatDateTime(premiereAt))}
+            から公開予定です。
+          </div>
+        `;
+
+      }
+
+
+      if (
+        item.status !== 'past' &&
+        !premiere &&
+        !trailer &&
+        !archive
+      ) {
+
+        return `
+          <div class="event-video-wait">
+            このイベントの動画はまだ登録されていません。
+          </div>
+        `;
+
+      }
+
+      return '';
+
+    }
+
+
+    // ============================================================
+    // EVENT META
+    // ============================================================
+
+    function eventMeta(item, now) {
+
+      const start = asDate(
+        item.startAt ||
+        (item.date ? `${item.date}T00:00:00` : null)
+      );
+
+      const stateLabel =
+        item.status === 'ongoing'
+          ? '開催中'
+          : item.status === 'past' ||
+            (start && start.getTime() < now.getTime())
+              ? '実施済み'
+              : '開催予定';
+
+      const tone =
+        stateLabel === '開催中'
+          ? 'active'
+          : stateLabel === '開催予定'
+            ? 'accent'
+            : 'neutral';
+
+      return `
+        <div class="event-meta">
+
+          ${statusDot(stateLabel, tone)}
+
+          <span>
+            ${escapeHtml(formatDateTime(item.startAt || item.date))}
+          </span>
+
+          <span>
+            会場：${escapeHtml(item.location || '未定')}
+          </span>
+
+        </div>
+      `;
+
+    }
+
+
+    // ============================================================
+    // UPCOMING EVENT
+    // ============================================================
+
+    function renderUpcoming(item, now) {
+
+      return `
+        <article class="event-card">
+
+          ${eventMeta(item, now)}
+
+          <h2>
+            ${escapeHtml(item.title || 'タイトル未設定')}
+          </h2>
+
+          <p class="event-description">
+            ${escapeHtml(item.description || item.summary || '')}
+          </p>
+
+          ${(item.archiveNote || item.notes)
+            ? `
+              <p class="event-extra">
+                参加案内：
+                ${escapeHtml(item.archiveNote || item.notes)}
+              </p>
+            `
+            : ''}
+
+          ${getVideoSection(item, now)}
+
+        </article>
+      `;
+
+    }
+
+
+    // ============================================================
+    // PAST EVENT
+    // ============================================================
+
+    function renderPast(item, now) {
+
+      return `
+        <article class="past-event-card">
+
+          <div class="past-event-date">
+
+            ${escapeHtml(formatDate(item.startAt || item.date))}
+
+            <br>
+
+            ${escapeHtml(item.location || '')}
+
+          </div>
+
+          <div>
+
+            <h3>
+              ${escapeHtml(item.title || 'タイトル未設定')}
+            </h3>
+
+            <p class="event-description">
+              ${escapeHtml(item.description || item.summary || '')}
+            </p>
+
+            ${(item.archiveNote || item.notes)
+              ? `
+                <p class="event-extra">
+                  実施報告：
+                  ${escapeHtml(item.archiveNote || item.notes)}
+                </p>
+              `
+              : ''}
+
+          </div>
+
+          ${getVideoSection(item, now)}
+
+        </article>
+      `;
+
+    }
+
+
+    // ============================================================
+    // INITIALIZE
+    // ============================================================
+
     try {
+
+      await initCommonLayout('events.html');
+
       const events = await Backend.getPublishedEvents();
-      const now = Date.now();
-      const upcoming = events.filter(item => ['upcoming', 'ongoing'].includes(item.status) || (item.startAt && new Date(item.startAt).getTime() >= now));
-      const past = events.filter(item => !upcoming.includes(item));
-      upcomingEl.innerHTML = upcoming.length ? upcoming.map(item => `
-        <article class="event-feature">
-          <div class="progress-meta-row">${statusDot(item.status === 'ongoing' ? '開催中' : '開催予定', 'accent')}<span>${escapeHtml(formatDateTime(item.startAt || item.date))}</span><span>会場：${escapeHtml(item.location || '未定')}</span></div>
-          <h3>${escapeHtml(item.title)}</h3><p class="editorial-excerpt">${escapeHtml(item.description || item.summary || '')}</p>
-          ${(item.archiveNote || item.notes) ? `<p class="event-extra">参加案内：${escapeHtml(item.archiveNote || item.notes)}</p>` : ''}
-        </article>`).join('') : (renderEmpty(upcomingEl, '現在予定されているイベントはありません', '次回の生徒総会や対話企画が決まり次第、こちらに掲載します。'), '');
-      pastEl.innerHTML = past.length ? `<div class="editorial-list">${past.map(item => `
-        <article class="editorial-row"><div class="editorial-meta"><span>${escapeHtml(formatDate(item.startAt || item.date))}</span><span>${escapeHtml(item.location || '')}</span></div>
-        <div><h3 class="editorial-title">${escapeHtml(item.title)}</h3><p class="editorial-excerpt">${escapeHtml(item.description || item.summary || '')}</p>
-        ${(item.archiveNote || item.notes) ? `<p class="event-extra">実施報告：${escapeHtml(item.archiveNote || item.notes)}</p>` : ''}</div><span></span></article>`).join('')}</div>` : renderEmpty(pastEl, '過去のイベント記録はまだありません');
+
+      const now = new Date();
+
+      const upcoming = [];
+      const past = [];
+
+
+      for (const item of events) {
+
+        const start = asDate(
+          item.startAt ||
+          (item.date ? `${item.date}T00:00:00` : null)
+        );
+
+        const ended =
+          item.status === 'past' ||
+          Boolean(
+            start &&
+            start.getTime() < now.getTime() &&
+            item.status !== 'ongoing'
+          );
+
+        (ended ? past : upcoming).push(item);
+
+      }
+
+
+      // 開催予定
+
+      upcomingEl.innerHTML = upcoming.length
+        ? upcoming.map(item => renderUpcoming(item, now)).join('')
+        : '';
+
+      if (!upcoming.length) {
+
+        renderEmpty(
+          upcomingEl,
+          '現在予定されているイベントはありません',
+          '次回の行事が決まり次第、こちらに掲載します。'
+        );
+
+      }
+
+
+      // 実施済み
+
+      pastEl.innerHTML = past.length
+        ? past.map(item => renderPast(item, now)).join('')
+        : '';
+
+      if (!past.length) {
+
+        renderEmpty(
+          pastEl,
+          '過去のイベント記録はまだありません'
+        );
+
+      }
+
     } catch (error) {
+
       console.error('イベントの取得に失敗しました。', error);
-      renderEmpty(upcomingEl, 'イベントを読み込めませんでした', '通信状態をご確認のうえ、ページを再読み込みしてください。');
+
+      renderEmpty(
+        upcomingEl,
+        'イベントを読み込めませんでした',
+        '通信状態をご確認のうえ、ページを再読み込みしてください。',
+        'events-error'
+      );
+
       pastEl.innerHTML = '';
+
     }
+
   </script>
+
 </body>
 </html>
