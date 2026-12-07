@@ -1,3 +1,4 @@
+
 import { getCurrentUser, isStaffRole, logoutUser, getRoleLabel } from './auth.js';
 import { authPersistence } from './firebase.js';
 import { Backend } from './firebase-service.js';
@@ -59,16 +60,33 @@ export async function initCommonLayout(activePage) {
   await syncRemoteSiteSettings();
   if (!enforceSitePolicy()) return;
   applyFeatureVisibility();
+
   const user = getCurrentUser();
   const inAdmin = location.pathname.includes('/admin/');
   const prefix = inAdmin ? '../' : '';
   const adminHome = inAdmin ? '../index.html' : 'admin/index.html';
   const navItems = [...NAV_ITEMS];
-  if (isFeatureEnabled('petitions')) navItems.splice(4, 0, { href: `${prefix}petitions.html`, label: '提案・署名' });
-  if (isFeatureEnabled('feedback')) navItems.splice(isFeatureEnabled('petitions') ? 5 : 4, 0, { href: `${prefix}feedback.html`, label: '意見・質問' });
-  const items = navItems.map(item => ({ ...item, href: item.href.startsWith('../') || item.href.startsWith('http') ? item.href : `${prefix}${item.href}` }));
+
+  if (isFeatureEnabled('petitions')) {
+    navItems.splice(4, 0, { href: `${prefix}petitions.html`, label: '提案・署名' });
+  }
+
+  if (isFeatureEnabled('feedback')) {
+    navItems.splice(isFeatureEnabled('petitions') ? 5 : 4, 0, {
+      href: `${prefix}feedback.html`,
+      label: '意見・質問'
+    });
+  }
+
+  const items = navItems.map(item => ({
+    ...item,
+    href: item.href.startsWith('../') || item.href.startsWith('http')
+      ? item.href
+      : `${prefix}${item.href}`
+  }));
 
   const headerEl = document.getElementById('site-header');
+
   if (headerEl) {
     const navLinksHtml = items.map(item => {
       const current = item.href === activePage ? ' aria-current="page"' : '';
@@ -92,20 +110,28 @@ export async function initCommonLayout(activePage) {
       : `<a href="${prefix}login.html" class="btn btn-primary" style="width:100%;">ログインする</a>`;
 
     headerEl.className = 'site-header';
+
     headerEl.innerHTML = `
       <div class="nav-inner">
         <a href="${prefix}index.html" class="brand" aria-label="橘中学校 生徒会公式プラットフォーム ホーム">
           <span>橘中学校</span>
           <span class="brand-sub">生徒会</span>
         </a>
+
         <nav class="primary-nav" aria-label="メインナビゲーション">
           ${navLinksHtml}
         </nav>
+
         <div class="nav-actions">
           ${authHtml}
-          <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer" aria-label="メニューを開く"><span class="hamburger-lines" aria-hidden="true"><i></i><i></i><i></i></span></button>
+          <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn"
+            aria-expanded="false" aria-controls="mobile-drawer"
+            aria-label="メニューを開く">
+            <span class="hamburger-lines" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
         </div>
       </div>
+
       <div class="mobile-drawer" id="mobile-drawer" aria-label="モバイルナビゲーション">
         <div class="mobile-drawer-links">
           ${items.map(item => {
@@ -113,24 +139,41 @@ export async function initCommonLayout(activePage) {
             return `<a href="${item.href}"${current}><span>${item.label}</span><span aria-hidden="true">→</span></a>`;
           }).join('')}
         </div>
+
         <div class="mobile-drawer-footer">
           ${mobileAuthHtml}
         </div>
       </div>
     `;
 
+    // メニューをヘッダーの外へ移動する
+    // backdrop-filter などによる fixed の表示領域制限を回避する
+    const drawerElement = headerEl.querySelector('#mobile-drawer');
+
+    if (drawerElement) {
+      document.body.appendChild(drawerElement);
+    }
+
     const menuBtn = document.getElementById('mobile-menu-btn');
     const drawer = document.getElementById('mobile-drawer');
+
     const closeDrawer = () => {
       drawer?.classList.remove('open');
       menuBtn?.setAttribute('aria-expanded', 'false');
-      if (menuBtn) menuBtn.innerHTML = '<span class="hamburger-lines" aria-hidden="true"><i></i><i></i><i></i></span>';
+
+      if (menuBtn) {
+        menuBtn.innerHTML = '<span class="hamburger-lines" aria-hidden="true"><i></i><i></i><i></i></span>';
+      }
     };
 
     menuBtn?.addEventListener('click', () => {
       const isOpen = drawer.classList.toggle('open');
+
       menuBtn.setAttribute('aria-expanded', String(isOpen));
-      menuBtn.innerHTML = isOpen ? '<span class="hamburger-close">×</span>' : '<span class="hamburger-lines" aria-hidden="true"><i></i><i></i><i></i></span>';
+
+      menuBtn.innerHTML = isOpen
+        ? '<span class="hamburger-close">×</span>'
+        : '<span class="hamburger-lines" aria-hidden="true"><i></i><i></i><i></i></span>';
     });
 
     document.addEventListener('keydown', (e) => {
@@ -143,16 +186,22 @@ export async function initCommonLayout(activePage) {
     const handleLogout = async () => {
       await logoutUser();
       showToast('ログアウトしました。');
-      setTimeout(() => { location.href = `${prefix}index.html`; }, 200);
+      setTimeout(() => {
+        location.href = `${prefix}index.html`;
+      }, 200);
     };
+
     document.getElementById('nav-logout-btn')?.addEventListener('click', handleLogout);
     document.getElementById('mobile-logout-btn')?.addEventListener('click', handleLogout);
   }
 
   const footerEl = document.getElementById('site-footer');
+
   if (footerEl) {
     const policy = evaluateAccessPolicy(getSiteSettings().access, user?.role || 'guest');
+
     footerEl.className = 'site-footer';
+
     footerEl.innerHTML = `
       <div class="container">
         <div class="footer-head">
@@ -162,10 +211,12 @@ export async function initCommonLayout(activePage) {
           </div>
           <div>${statusDot(!policy.allowed ? '現在はアクセス制限時間' : 'サイト公開中', !policy.allowed ? 'pending' : 'active')}</div>
         </div>
+
         <nav class="footer-nav" aria-label="フッターナビゲーション">
           ${items.map(i => `<a href="${i.href}">${i.label}</a>`).join('')}
           <a href="${prefix}privacy.html">プライバシー・個人情報保護方針</a>
         </nav>
+
         <div class="footer-foot">
           <span>平日 08:15〜16:00（昼休み 13:15〜13:55 を除く）は一般生徒のアクセスを制限しています。</span>
           <span>© 橘中学校 生徒会執行部</span>
@@ -178,6 +229,7 @@ export async function initCommonLayout(activePage) {
 export function setupReveal() {
   const targets = document.querySelectorAll('.reveal');
   if (!targets.length) return;
+
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -186,5 +238,6 @@ export function setupReveal() {
       }
     });
   }, { threshold: 0.06 });
+
   targets.forEach(el => observer.observe(el));
 }
