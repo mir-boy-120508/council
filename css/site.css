@@ -1076,3 +1076,44 @@ body[data-management-page="tests"] { --page-accent:#3d9b70; --page-glow-a:rgba(1
     width: 100%;
   }
 }
+
+/* モバイルメニュー：画面全体を使用 */
+@media (max-width: 860px) {
+  .mobile-drawer {
+    position: fixed;
+    top: var(--nav-h);
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    width: 100%;
+    height: auto;
+    max-height: none;
+    box-sizing: border-box;
+
+    padding: 24px 24px calc(28px + env(safe-area-inset-bottom));
+
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 24px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+
+    background: rgba(246, 248, 252, 0.92);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+
+  .mobile-drawer.open {
+    display: flex;
+  }
+
+  .mobile-drawer-links,
+  .mobile-drawer-footer {
+    width: 100%;
+  }
+}
