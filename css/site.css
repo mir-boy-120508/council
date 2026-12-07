@@ -972,3 +972,107 @@ body[data-management-page="features"] { --page-accent:#8d65c5; --page-glow-a:rgb
 body[data-management-page="access"] { --page-accent:#d77b39; --page-glow-a:rgba(255,205,165,.58); --page-glow-b:rgba(255,230,195,.4); }
 body[data-management-page="roles"] { --page-accent:#397be8; --page-glow-a:rgba(155,195,255,.58); --page-glow-b:rgba(190,220,255,.4); }
 body[data-management-page="tests"] { --page-accent:#3d9b70; --page-glow-a:rgba(170,230,190,.58); --page-glow-b:rgba(205,245,220,.4); }
+
+
+/* =========================================================
+   MOBILE NAVIGATION FIX
+   モバイルナビゲーションの配置・幅を修正
+   ========================================================= */
+
+@media (max-width: 860px) {
+
+  /* ヘッダー：左にロゴ、右にメニューボタン */
+  .nav-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-inner > .brand {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .nav-inner > .nav-actions {
+    grid-column: 2;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: auto;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  /* メニュー：画面全体の幅を使用 */
+  .site-header .mobile-drawer {
+    position: fixed;
+    top: var(--nav-h);
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+
+    padding:
+      24px
+      clamp(24px, 6vw, 36px)
+      calc(32px + env(safe-area-inset-bottom));
+
+    display: none;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 28px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+
+    box-sizing: border-box;
+  }
+
+  .site-header .mobile-drawer.open {
+    display: flex;
+  }
+
+  /* ナビゲーション項目 */
+  .mobile-drawer-links {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .mobile-drawer-links a {
+    width: 100%;
+    min-height: 58px;
+    flex-shrink: 0;
+    font-size: 1.05rem;
+  }
+
+  /* ログイン・ログアウト領域 */
+  .mobile-drawer-footer {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 14px;
+    padding-top: 18px;
+    margin-top: 0;
+    border-top: 1px solid rgba(29, 29, 31, .09);
+  }
+
+  .mobile-drawer-footer > a,
+  .mobile-drawer-footer > button {
+    width: 100%;
+  }
+}
