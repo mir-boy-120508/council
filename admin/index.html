@@ -54,6 +54,7 @@
           </div>
           <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>日付</th><th>区分</th><th>タイトル・概要</th><th>状態</th><th>操作</th></tr></thead><tbody id="tbody-admin-news"></tbody></table></div>
         </section>
+
         <section class="admin-panel" id="panel-events">
           <div class="admin-bar"><h2>イベント管理</h2><button type="button" class="btn btn-primary" data-toggle-drawer="drawer-events" data-default-label="＋ 新規イベントを作成">＋ 新規イベントを作成</button></div>
           <div class="admin-drawer" id="drawer-events"><div class="form-section"><form id="form-admin-events">
@@ -65,12 +66,48 @@
             <div class="field"><label class="field-label">状態</label><select name="status" class="field-control"><option value="upcoming">開催予定</option><option value="past">終了</option></select></div>
             <div class="field"><label class="field-label">概要</label><textarea name="summary" class="field-control" required></textarea></div>
             <div class="field"><label class="field-label">参加案内・実施報告</label><input type="text" name="notes" class="field-control"></div>
+
+            <div class="event-video-settings" style="margin:28px 0;padding:22px;border:1px solid var(--hairline);border-radius:14px;background:rgba(255,255,255,.55);">
+              <h3 style="margin:0 0 6px;font-size:1rem;">動画配信設定</h3>
+              <p style="margin:0 0 18px;color:var(--text-secondary);font-size:.875rem;">動画を使用するイベントだけ設定してください。ここではURLなどを保存する段階で、公開ページへの表示は次の工程で追加します。</p>
+
+              <div class="field">
+                <label class="check-label">
+                  <input type="checkbox" name="videoEnabled" value="true">
+                  <span>このイベントに動画を設定する</span>
+                </label>
+              </div>
+
+              <div class="field">
+                <label class="field-label">予告編のYouTube URL</label>
+                <input type="url" name="trailerUrl" class="field-control" placeholder="https://www.youtube.com/watch?v=...">
+              </div>
+
+              <div class="field">
+                <label class="field-label">プレミア公開のYouTube URL</label>
+                <input type="url" name="premiereUrl" class="field-control" placeholder="https://www.youtube.com/watch?v=...">
+              </div>
+
+              <div class="field">
+                <label class="field-label">プレミア公開の開始日時</label>
+                <input type="datetime-local" name="premiereAt" class="field-control">
+              </div>
+
+              <div class="field">
+                <label class="field-label">アーカイブのYouTube URL</label>
+                <input type="url" name="archiveUrl" class="field-control" placeholder="https://www.youtube.com/watch?v=...">
+              </div>
+            </div>
+
             <button type="submit" class="btn btn-primary">保存する</button>
           </form></div></div>
           <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>日時</th><th>場所</th><th>イベント名</th><th>状態</th><th>操作</th></tr></thead><tbody id="tbody-admin-events"></tbody></table></div>
         </section>
+
         <section class="admin-panel" id="panel-petitions"><div class="admin-bar"><h2>提案・署名管理</h2></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>提案タイトル</th><th>賛同数</th><th>状態</th><th>操作</th></tr></thead><tbody id="tbody-admin-petitions"></tbody></table></div></section>
+
         <section class="admin-panel" id="panel-feedback"><div class="admin-bar"><h2>受信した意見・質問（非公開）</h2></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>受信日時</th><th>区分</th><th>内容・対応メモ</th><th>状態</th><th>操作</th></tr></thead><tbody id="tbody-admin-feedback"></tbody></table></div></section>
+
         <section class="admin-panel" id="panel-progress">
           <div class="admin-bar"><h2>活動の進捗管理</h2><button type="button" class="btn btn-primary" data-toggle-drawer="drawer-progress" data-default-label="＋ 新規進捗案件を追加">＋ 新規進捗案件を追加</button></div>
           <div class="admin-drawer" id="drawer-progress"><div class="form-section"><form id="form-admin-progress">
@@ -85,6 +122,7 @@
           </form></div></div>
           <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>案件タイトル</th><th>現在段階</th><th>状態</th><th>操作</th></tr></thead><tbody id="tbody-admin-progress"></tbody></table></div>
         </section>
+
         <section class="admin-panel" id="panel-rules">
           <div class="admin-bar"><h2>校内のきまり承認・公開管理</h2><button type="button" class="btn btn-primary" data-toggle-drawer="drawer-rules" data-default-label="＋ ルール案を作成">＋ ルール案を作成</button></div>
           <div class="inline-notice">生徒会役員が作成した改定案は「教職員の承認待ち」として保存され、顧問教職員（teacher）または管理者（admin）が承認した規定のみ公開されます。</div>
@@ -99,11 +137,13 @@
           </form></div></div>
           <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>分野</th><th>規定タイトル</th><th>承認状態</th><th>操作</th></tr></thead><tbody id="tbody-admin-rules"></tbody></table></div>
         </section>
+
         <section class="admin-panel" id="panel-users">
           <div class="admin-bar"><h2>アカウント権限・年度末役員引き継ぎ</h2></div>
           <div class="form-section" style="margin-bottom:32px;"><p>生徒はログイン画面から各自で仮登録します。登録直後は利用停止状態です。この一覧で氏名・学校メールアドレスを確認し、本人確認後に「有効化」してください。教職員は生徒・生徒会役員の権限と利用状態を管理できます。</p></div>
           <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>氏名</th><th>メールアドレス</th><th>現在の権限</th><th>更新日</th><th>権限変更</th></tr></thead><tbody id="tbody-admin-users"></tbody></table></div>
         </section>
+
         <section class="admin-panel" id="panel-schedule">
           <div class="admin-bar"><h2>授業時間帯アクセス制限設定</h2></div>
           <div class="form-section" style="max-width:640px;"><form id="form-admin-schedule">
@@ -118,6 +158,7 @@
             <button type="submit" class="btn btn-primary">設定を保存する</button>
           </form></div>
         </section>
+
         <section class="admin-panel" id="panel-logs"><div class="admin-bar"><h2>監査・操作履歴</h2></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>日時</th><th>操作者</th><th>種別</th><th>詳細</th></tr></thead><tbody id="tbody-admin-logs"></tbody></table></div></section>
       </div>
     </div>
