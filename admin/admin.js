@@ -320,10 +320,23 @@ function bindEventsForm() {
     const data = Object.fromEntries(new FormData(form).entries());
     const id = data.id;
     delete data.id;
+
+    // FormData omits unchecked checkboxes, so persist an explicit boolean.
+    data.videoEnabled = Boolean(form.elements.namedItem('videoEnabled')?.checked);
+
+    // Normalize optional video fields so editing an event can also clear old values.
+    for (const name of ['trailerUrl', 'premiereUrl', 'premiereAt', 'archiveUrl']) {
+      data[name] = String(data[name] || '').trim();
+    }
+
     const firstTime = String(data.time || '').match(/\b([0-2]?\d):([0-5]\d)\b/);
-    const startAt = firstTime ? `${data.date || ''}T${firstTime[1].padStart(2, '0')}:${firstTime[2]}:00` : `${data.date || ''}T00:00:00`;
+    const startAt = firstTime
+      ? `${data.date || ''}T${firstTime[1].padStart(2, '0')}:${firstTime[2]}:00`
+      : `${data.date || ''}T00:00:00`;
     data.startAt = startAt;
+
     if (!id) data.published = false;
+
     try {
       await saveDocument(COLLECTIONS.events, id, data, id ? 'イベントを更新' : 'イベントを作成');
       resetForm(form);
