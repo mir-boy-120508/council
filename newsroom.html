@@ -57,63 +57,184 @@
 
   <footer id="site-footer"></footer>
 
-  <script type="module">
-import { initCommonLayout, escapeHtml, formatMultiline } from './js/common.js';
-    import { Backend, formatDate } from './js/firebase-service.js';
-    await initCommonLayout('newsroom.html');
 
-    let currentCategory = 'all';
-    let newsItems = [];
-    const container = document.getElementById('news-list-container');
-    const searchInput = document.getElementById('news-search');
-    const modal = document.getElementById('article-modal');
+<script type="module">
+  import {
+    initCommonLayout,
+    escapeHtml,
+    formatMultiline
+  } from './js/common.js';
 
-    function render() {
-      const q = (searchInput.value || '').trim().toLocaleLowerCase('ja');
-      let list = newsItems;
-      if (currentCategory !== 'all') list = list.filter(item => item.category === currentCategory);
-      if (q) list = list.filter(item => `${item.title || ''} ${item.summary || ''} ${item.body || ''}`.toLocaleLowerCase('ja').includes(q));
-      if (!list.length) {
-        container.innerHTML = `<div class="empty-notice"><p class="empty-notice-title">該当するお知らせはありません</p><p class="empty-notice-desc">条件を変更するか、生徒会からの新しい発表が公開されるまでお待ちください。</p></div>`;
-        return;
-      }
-      container.innerHTML = `<div class="editorial-list">${list.map(item => `
-        <article class="editorial-row is-clickable" data-open-id="${escapeHtml(item.id)}" tabindex="0" role="button" aria-label="${escapeHtml(item.title)}を読む">
-          <div class="editorial-meta"><span>${escapeHtml(formatDate(item.publishedAt))}</span><span>${escapeHtml(item.category || 'お知らせ')}</span></div>
-          <div><h2 class="editorial-title">${escapeHtml(item.title)}</h2><p class="editorial-excerpt">${escapeHtml(item.summary || '')}</p></div>
-          <span class="editorial-arrow">全文を読む →</span>
-        </article>`).join('')}</div>`;
-      container.querySelectorAll('[data-open-id]').forEach(row => {
-        const open = () => {
-          const item = newsItems.find(entry => entry.id === row.dataset.openId);
-          if (!item) return;
-          document.getElementById('modal-body-content').innerHTML = `
-            <div class="eyebrow">${escapeHtml(formatDate(item.publishedAt))} · ${escapeHtml(item.category || 'お知らせ')}</div>
-            <h2 id="modal-title" class="article-modal-title">${escapeHtml(item.title)}</h2>
-            <div class="article-modal-body">${formatMultiline(item.body || item.summary || '')}</div>
-            <div class="article-modal-author">発信：生徒会執行部</div>`;
-          modal.classList.add('open');
-          document.getElementById('modal-close-btn').focus();
-        };
-        row.addEventListener('click', open);
-        row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } });
+  import {
+    Backend,
+    formatDate
+  } from './js/firebase-service.js';
+
+  let currentCategory = 'all';
+  let newsItems = [];
+
+  const container = document.getElementById('news-list-container');
+  const searchInput = document.getElementById('news-search');
+  const modal = document.getElementById('article-modal');
+
+  // ① ニュース取得を待たずに画面側の準備を行う
+  container.innerHTML = `
+    <div class="empty-notice">
+      <p class="empty-notice-title">お知らせを読み込んでいます</p>
+      <p class="empty-notice-desc">最新情報を取得しています。しばらくお待ちください。</p>
+    </div>
+  `;
+
+  // ② 描画処理
+  function render() {
+    const q = (searchInput.value || '').trim().toLocaleLowerCase('ja');
+
+    let list = newsItems;
+
+    if (currentCategory !== 'all') {
+      list = list.filter(item => item.category === currentCategory);
+    }
+
+    if (q) {
+      list = list.filter(item =>
+        `${item.title || ''} ${item.summary || ''} ${item.body || ''}`
+          .toLocaleLowerCase('ja')
+          .includes(q)
+      );
+    }
+
+    if (!list.length) {
+      container.innerHTML = `
+        <div class="empty-notice">
+          <p class="empty-notice-title">該当するお知らせはありません</p>
+          <p class="empty-notice-desc">
+            条件を変更するか、生徒会からの新しい発表が公開されるまでお待ちください。
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="editorial-list">
+        ${list.map(item => `
+          <article
+            class="editorial-row is-clickable"
+            data-open-id="${escapeHtml(item.id)}"
+            tabindex="0"
+            role="button"
+            aria-label="${escapeHtml(item.title)}を読む"
+          >
+            <div class="editorial-meta">
+              <span>${escapeHtml(formatDate(item.publishedAt))}</span>
+              <span>${escapeHtml(item.category || 'お知らせ')}</span>
+            </div>
+
+            <div>
+              <h2 class="editorial-title">${escapeHtml(item.title)}</h2>
+              <p class="editorial-excerpt">${escapeHtml(item.summary || '')}</p>
+            </div>
+
+            <span class="editorial-arrow">全文を読む →</span>
+          </article>
+        `).join('')}
+      </div>
+    `;
+
+    container.querySelectorAll('[data-open-id]').forEach(row => {
+      const open = () => {
+        const item = newsItems.find(entry => entry.id === row.dataset.openId);
+        if (!item) return;
+
+        document.getElementById('modal-body-content').innerHTML = `
+          <div class="eyebrow">
+            ${escapeHtml(formatDate(item.publishedAt))}
+            · ${escapeHtml(item.category || 'お知らせ')}
+          </div>
+
+          <h2 id="modal-title" class="article-modal-title">
+            ${escapeHtml(item.title)}
+          </h2>
+
+          <div class="article-modal-body">
+            ${formatMultiline(item.body || item.summary || '')}
+          </div>
+
+          <div class="article-modal-author">
+            発信：生徒会執行部
+          </div>
+        `;
+
+        modal.classList.add('open');
+        document.getElementById('modal-close-btn').focus();
+      };
+
+      row.addEventListener('click', open);
+
+      row.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
+        }
       });
+    });
+  }
+
+  // ③ 絞り込み・検索
+  document.querySelectorAll('.tab-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(item => {
+        item.classList.remove('active');
+      });
+
+      button.classList.add('active');
+      currentCategory = button.dataset.cat;
+      render();
+    });
+  });
+
+  searchInput.addEventListener('input', render);
+
+  document.getElementById('modal-close-btn')
+    .addEventListener('click', () => modal.classList.remove('open'));
+
+  modal.addEventListener('click', event => {
+    if (event.target === modal) {
+      modal.classList.remove('open');
     }
+  });
 
-    document.querySelectorAll('.tab-btn').forEach(button => button.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(item => item.classList.remove('active'));
-      button.classList.add('active'); currentCategory = button.dataset.cat; render();
-    }));
-    searchInput.addEventListener('input', render);
-    document.getElementById('modal-close-btn').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', event => { if (event.target === modal) modal.classList.remove('open'); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') modal.classList.remove('open'); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      modal.classList.remove('open');
+    }
+  });
 
-    try { newsItems = await Backend.getPublishedNews(); render(); }
-    catch (error) {
+  // ④ Firebase取得と共通レイアウト初期化を並行実行
+  const newsPromise = Backend.getPublishedNews();
+  const layoutPromise = initCommonLayout('newsroom.html');
+
+  // ⑤ ニュースが届いたら即座に表示
+  newsPromise
+    .then(items => {
+      newsItems = items;
+      render();
+    })
+    .catch(error => {
       console.error('お知らせの取得に失敗しました。', error);
-      container.innerHTML = `<div class="inline-notice is-warning">お知らせを読み込めませんでした。通信状態をご確認のうえ、ページを再読み込みしてください。</div>`;
-    }
-  </script>
+
+      container.innerHTML = `
+        <div class="inline-notice is-warning">
+          お知らせを読み込めませんでした。
+          通信状態をご確認のうえ、ページを再読み込みしてください。
+        </div>
+      `;
+    });
+
+  // 共通レイアウト側のエラーも個別に処理
+  layoutPromise.catch(error => {
+    console.error('共通レイアウトの初期化に失敗しました。', error);
+  });
+</script>
 </body>
 </html>
