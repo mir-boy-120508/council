@@ -1,3 +1,4 @@
+
 import { db } from '../firebase.js';
 import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
@@ -50,9 +51,26 @@ export function applyFeatureVisibility() {
 }
 
 export function checkRouteAllowed(pathname = location.pathname) {
-  const path = pathname.split('/').filter(Boolean).join('/');
-  if (path.endsWith('petitions.html') && !isFeatureEnabled('petitions')) return { allowed: false, reason: '提案・署名機能は現在準備中です。' };
-  if (path.endsWith('feedback.html') && !isFeatureEnabled('feedback')) return { allowed: false, reason: '意見・質問機能は現在準備中です。' };
-  if (path.startsWith('admin/tests') && !isFeatureEnabled('tests')) return { allowed: false, reason: '検証機能は現在非公開です。' };
+  // 拡張子あり・なしの両方のURLに対応する。
+  const path = String(pathname || '')
+    .split('?')[0]
+    .split('#')[0]
+    .split('/')
+    .filter(Boolean)
+    .join('/');
+  const page = path.split('/').pop() || 'index.html';
+
+  if (['petitions', 'petitions.html'].includes(page) && !isFeatureEnabled('petitions')) {
+    return { allowed: false, reason: '提案・署名機能は現在非公開です。' };
+  }
+
+  if (['feedback', 'feedback.html'].includes(page) && !isFeatureEnabled('feedback')) {
+    return { allowed: false, reason: '意見・質問機能は現在非公開です。' };
+  }
+
+  if (path.startsWith('admin/tests') && !isFeatureEnabled('tests')) {
+    return { allowed: false, reason: '検証機能は現在非公開です。' };
+  }
+
   return { allowed: true };
 }
