@@ -1,4 +1,3 @@
-
 import { getCurrentUser, isStaffRole } from '../auth.js';
 import { getSiteSettings, checkRouteAllowed } from './site-control.js';
 import { evaluateAccessPolicy } from '../access-control.js';
@@ -22,7 +21,8 @@ export function enforceSitePolicy() {
 
   const feature = checkRouteAllowed(pathname);
   if (!feature.allowed) {
-    location.replace(`error.html?reason=feature&message=${encodeURIComponent(feature.reason)}`);
+    // 非公開機能への直接アクセスは共通404ページへ移動する。
+    location.replace('/404.html');
     return false;
   }
 
